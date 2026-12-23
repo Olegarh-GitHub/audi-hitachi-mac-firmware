@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N80 — Клапан продувки адсорбера</title><link rel="stylesheet" href="wiki.css"></head><body>
+<header class="site-head"><div class="wrap"><a class="name" href="index.html">Блоки MAC-14 и MAC-12D</a>
+<small>Audi MC и 1B: как работает программа блока управления KA-Jetronic</small></div></header>
+<div class="wrap layout" id="layout">
+<aside><button class="toggle" id="tog" title="свернуть / развернуть меню" aria-label="меню">☰ меню</button>
+<nav class="nav"><div class="grp">Начало</div><a href="index.html">Об этом сайте</a><div class="grp">Исполнительные устройства</div><a href="n.html">N — Катушка зажигания</a><a href="n7.html">N7 — Тактовый клапан смеси</a><a href="n17.html">N17 — Пусковая форсунка</a><a href="n65.html">N65 — Клапан отсечки топлива</a><a href="n70.html">N70 — Коммутатор зажигания</a><a href="n75.html">N75 — Клапан регулирования наддува</a><a href="n80.html" class="on">N80 — Клапан продувки адсорбера</a><a href="n115.html">N115 — Отсечной клапан вентиляции бака</a><div class="grp">Датчики и выключатели</div><a href="f.html">F — Выключатель стоп-сигналов</a><a href="f60.html">F60 — Концевик холостого хода</a><a href="f76.html">F76 — Термовыключатель перегрева ОЖ</a><a href="f81.html">F81 — Концевик полной нагрузки</a><a href="g4.html">G4 — Датчик опорной метки</a><a href="g28.html">G28 — Датчик оборотов</a><a href="g39.html">G39 — Лямбда-зонд</a><a href="g40.html">G40 — Датчик Холла в распределителе</a><a href="g42.html">G42 — Датчик температуры воздуха</a><a href="g61-g66.html">G61, G66 — Датчики детонации</a><a href="g62.html">G62 — Датчик температуры ОЖ</a><a href="g71.html">G71 — Датчик давления во впуске</a><div class="grp">Блоки, реле, лампа</div><a href="j17.html">J17 — Реле бензонасоса</a><a href="j128.html">J128 — Блок индикации с бортовым компьютером</a><a href="j142.html">J142 — Блок стабилизации холостого хода</a><a href="k66.html">K66 — Контрольная лампа VEZ</a><div class="grp">Функции</div><a href="karta-zazhiganiya.html">Карта зажигания</a><a href="regulirovanie-detonatsii.html">Регулирование детонации</a><a href="dls.html">DLS — Стабилизация холостого хода углом</a><a href="smyagchenie-ryvka.html">Смягчение рывка</a><a href="nakoplenie-katushki.html">Накопление катушки</a><a href="zaschity.html">Защиты</a><a href="lyambda-regulirovanie.html">Лямбда-регулирование</a><a href="pamyat-oshibok-i-kody.html">Память ошибок и коды</a><a href="blink-kody-i-test-ispolniteley.html">Блинк-коды и тест исполнителей</a><a href="diagnostika-po-k-linii.html">Диагностика по K-линии</a><a href="sinhronizatsiya-i-oboroty.html">Синхронизация и обороты</a><a href="tik-i-zadachi.html">Тик и задачи</a><a href="kodirovka-at-hs-i-cal-bund.html">Кодировка AT/HS и CAL/BUND</a><a href="sbros-i-kontrolnaya-summa.html">Сброс и контрольная сумма</a><div class="grp">Карты и программа</div><a href="maps.html">Карты и графики</a><a href="editor.html">Редактор прошивки</a><a href="prog-mac14.html">Листинг MAC-14</a><a href="prog-mac12d.html">Листинг MAC-12D</a><a href="files.html">Файлы</a></nav></aside>
+<main><h1>N80. Magnetventil I für Aktivkohlebehälteranlage. Клапан продувки адсорбера</h1><div class="toc"><b>Содержание</b><ol><li><a href="#s-naznachenie">Назначение</a></li><li><a href="#s-rezhimy">Режимы</a></li><li><a href="#s-programma">Программа</a></li></ol></div><h3 id="s-naznachenie">Назначение</h3>
+<p>Клапан N80 пропускает пары топлива из угольного адсорбера во впуск, где они сгорают.</p>
+<p>Блок управляет клапаном медленным ШИМ. Один шаг длится ≈ 5 мс, а весь цикл из 32 шагов занимает ≈ 0,16 с. Импульсы выдаёт внешний чип по команде программы.</p>
+<h3 id="s-rezhimy">Режимы</h3>
+<h4>После пуска</h4>
+<p>Первые ≈ 25 секунд после синхронизации блок держит клапан закрытым и не продувает адсорбер.</p>
+<h4>По карте</h4>
+<p>Дальше блок берёт заполнение клапана из карты 8×8. Строки карты соответствуют давлению во впуске, столбцы — оборотам. Заполнение меняется от 0 до 31 шага из 32.</p>
+<p>На низком давлении и высоких оборотах блок открывает клапан почти полностью.</p>
+<h4>Холостой ход</h4>
+<p>Пока дроссель закрыт, блок держит постоянное заполнение в 8 шагов из 32 (≈ 25 %).</p>
+<h4>Осторожная продувка</h4>
+<p>В программе есть вторая карта с более осторожной продувкой. Блок переходит на неё, когда сигнал лямбда-зонда стоит у верхнего края шкалы. Вероятно, так блок распознаёт обрыв провода зонда.</p>
+<p>На холостом ходу блок в этом случае открывает клапан на 4 шага из 32.</p>
+<h3 id="s-karty">Карты и графики</h3><iframe class="maps" scrolling="no" loading="lazy" src="maps.html?embed#n80" title="n80"></iframe><h3 id="s-programma">Программа</h3>
+<div class="code"><pre><span class="lb"><a href="prog-mac14.html#loc_EA60">loc_EA60</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA60">EA60</a></span>  <span class="by">B6 80 63</span>   <span class="in">LDAA  $8063          </span><span class="cm">; счётчик времени после синхронизации</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA63">EA63</a></span>  <span class="by">B1 C7 95</span>   <span class="in">CMPA  <a href="prog-mac14.html#aC790">$C795</a>          </span><span class="cm">; дошёл до C795 = 255 (25,5 с)?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA66">EA66</a></span>  <span class="by">24 07</span>      <span class="in">BCC   <a href="prog-mac14.html#loc_EA6F">loc_EA6F</a>       </span><span class="cm">; да — продувка по карте</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA68">EA68</a></span>  <span class="by">4C</span>         <span class="in">INCA                 </span><span class="cm">; + 1</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA69">EA69</a></span>  <span class="by">B7 80 63</span>   <span class="in">STAA  $8063          </span><span class="cm">; сохранить</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA6C">EA6C</a></span>  <span class="by">5F</span>         <span class="in">CLRB                 </span><span class="cm">; скважность N80 = 0</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA6D">EA6D</a></span>  <span class="by">20 33</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_EAA2">loc_EAA2</a>       </span><span class="cm">; записать</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EA6F">loc_EA6F</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA6F">EA6F</a></span>  <span class="by">CE C7 B0</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC7B0">$C7B0</a>         </span><span class="cm">; ось давления C7B0</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA72">EA72</a></span>  <span class="by">C6 08</span>      <span class="in">LDAB  #$08           </span><span class="cm">; 8 точек</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA74">EA74</a></span>  <span class="by">BD F5 4C</span>   <span class="in">JSR   <a href="prog-mac14.html#N80_ROW">N80_ROW</a>        </span><span class="cm">; строка и доля по давлению</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA77">EA77</a></span>  <span class="by">CE C7 B8</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC7B8">$C7B8</a>         </span><span class="cm">; ось оборотов C7B8</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA7A">EA7A</a></span>  <span class="by">C6 08</span>      <span class="in">LDAB  #$08           </span><span class="cm">; 8 точек</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA7C">EA7C</a></span>  <span class="by">BD F5 68</span>   <span class="in">JSR   <a href="prog-mac14.html#N80_COL">N80_COL</a>        </span><span class="cm">; столбец и доля по оборотам; B = номер ячейки</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA7F">EA7F</a></span>  <span class="by">CE C7 C0</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC7C0">$C7C0</a>         </span><span class="cm">; карта C7C0</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA82">EA82</a></span>  <span class="by">B6 80 66</span>   <span class="in">LDAA  $8066          </span><span class="cm">; флаги лямбды [?]</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA85">EA85</a></span>  <span class="by">85 02</span>      <span class="in">BITA  #$02           </span><span class="cm">; $8066.1?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA87">EA87</a></span>  <span class="by">27 03</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_EA8C">loc_EA8C</a>       </span><span class="cm">; нет — обычная карта</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA89">EA89</a></span>  <span class="by">CE C8 00</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC800">$C800</a>         </span><span class="cm">; да — карта C800</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EA8C">loc_EA8C</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA8C">EA8C</a></span>  <span class="by">BD F5 81</span>   <span class="in">JSR   <a href="prog-mac14.html#MAP8X8">MAP8X8</a>         </span><span class="cm">; интерполяция по карте</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA8F">EA8F</a></span>  <span class="by">16</span>         <span class="in">TAB                  </span><span class="cm">; B = скважность</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA90">EA90</a></span>  <span class="by">BD D1 E5</span>   <span class="in">JSR   <a href="prog-mac14.html#IS_IDLE">IS_IDLE</a>        </span><span class="cm">; дроссель закрыт?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA93">EA93</a></span>  <span class="by">24 0D</span>      <span class="in">BCC   <a href="prog-mac14.html#loc_EAA2">loc_EAA2</a>       </span><span class="cm">; нет — по карте</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA95">EA95</a></span>  <span class="by">F6 C7 AE</span>   <span class="in">LDAB  <a href="prog-mac14.html#aC7A0">$C7AE</a>          </span><span class="cm">; холостой ход: C7AE = 8</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA98">EA98</a></span>  <span class="by">B6 80 66</span>   <span class="in">LDAA  $8066          </span><span class="cm">; флаги лямбды</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA9B">EA9B</a></span>  <span class="by">85 02</span>      <span class="in">BITA  #$02           </span><span class="cm">; $8066.1?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA9D">EA9D</a></span>  <span class="by">27 03</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_EAA2">loc_EAA2</a>       </span><span class="cm">; нет — 8</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEA9F">EA9F</a></span>  <span class="by">F6 C8 45</span>   <span class="in">LDAB  <a href="prog-mac14.html#aC840">$C845</a>          </span><span class="cm">; да — C845 = 4</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAA2">loc_EAA2</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAA2">EAA2</a></span>  <span class="by">F7 80 64</span>   <span class="in">STAB  $8064          </span><span class="cm">; $8064 = скважность N80</span></span></pre><a class="goto" href="prog-mac14.html#aEA60">открыть это место в листинге →</a></div>
+<p><strong>Медленный ШИМ — прерывание таймера</strong></p>
+<div class="code"><pre><span class="lb"><a href="prog-mac14.html#loc_F5FA">loc_F5FA</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF5FA">F5FA</a></span>  <span class="by">DC 09</span>      <span class="in">LDD   FRCH           </span><span class="cm">; счётчик таймера</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF5FC">F5FC</a></span>  <span class="by">C3 1E 84</span>   <span class="in">ADDD  #$1E84         </span><span class="cm">; + 7812 (5,09 мс)</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF5FF">F5FF</a></span>  <span class="by">DD 19</span>      <span class="in">STD   OCR2H          </span><span class="cm">; следующее совпадение 2</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF601">F601</a></span>  <span class="by">B6 80 65</span>   <span class="in">LDAA  $8065          </span><span class="cm">; шаг ШИМ N80</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF604">F604</a></span>  <span class="by">81 20</span>      <span class="in">CMPA  #$20           </span><span class="cm">; 32?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF606">F606</a></span>  <span class="by">27 09</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_F611">loc_F611</a>       </span><span class="cm">; да — с начала</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF608">F608</a></span>  <span class="by">B1 80 64</span>   <span class="in">CMPA  $8064          </span><span class="cm">; меньше скважности?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF60B">F60B</a></span>  <span class="by">25 0A</span>      <span class="in">BCS   <a href="prog-mac14.html#loc_F617">loc_F617</a>       </span><span class="cm">; да — открыт</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_F60D">loc_F60D</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF60D">F60D</a></span>  <span class="by">C6 00</span>      <span class="in">LDAB  #$00           </span><span class="cm">; закрыт: 00</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF60F">F60F</a></span>  <span class="by">20 08</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_F619">loc_F619</a>       </span><span class="cm">; дальше</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_F611">loc_F611</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF611">F611</a></span>  <span class="by">4F</span>         <span class="in">CLRA                 </span><span class="cm">; шаг 0</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF612">F612</a></span>  <span class="by">F6 80 64</span>   <span class="in">LDAB  $8064          </span><span class="cm">; скважность</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF615">F615</a></span>  <span class="by">27 F6</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_F60D">loc_F60D</a>       </span><span class="cm">; ноль — закрыт</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_F617">loc_F617</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF617">F617</a></span>  <span class="by">C6 FF</span>      <span class="in">LDAB  #$FF           </span><span class="cm">; открыт: FF</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_F619">loc_F619</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF619">F619</a></span>  <span class="by">4C</span>         <span class="in">INCA                 </span><span class="cm">; шаг + 1</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF61A">F61A</a></span>  <span class="by">B7 80 65</span>   <span class="in">STAA  $8065          </span><span class="cm">; записать</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF61D">F61D</a></span>  <span class="by">86 20</span>      <span class="in">LDAA  #$20           </span><span class="cm">; синхронизация?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF61F">F61F</a></span>  <span class="by">B5 80 95</span>   <span class="in">BITA  $8095          </span><span class="cm">; проверить</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF622">F622</a></span>  <span class="by">27 05</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_F629">loc_F629</a>       </span><span class="cm">; нет — не трогать</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF624">F624</a></span>  <span class="by">86 0B</span>      <span class="in">LDAA  #$0B           </span><span class="cm">; регистр $0B чипа (N80)</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF626">F626</a></span>  <span class="by">FD 01 00</span>   <span class="in">STD   $0100          </span><span class="cm">; записать</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_F629">loc_F629</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aF629">F629</a></span>  <span class="by">3B</span>         <span class="in">RTI                  </span><span class="cm">; выйти</span></span></pre><a class="goto" href="prog-mac14.html#aF5FA">открыть это место в листинге →</a></div><div class="pn"><span><a href="n75.html">← N75 — Клапан регулирования наддува</a></span><span><a href="n115.html">N115 — Отсечной клапан вентиляции бака →</a></span></div></main></div>
+<script>
+const lay=document.getElementById('layout');
+if(matchMedia('(max-width:800px)').matches)lay.classList.add('collapsed');
+document.getElementById('tog').onclick=()=>lay.classList.toggle('collapsed');
+addEventListener('message',e=>{const d=e.data;if(!d||!d.mapsH)return;
+  document.querySelectorAll('iframe.maps').forEach(f=>{if(f.contentWindow===e.source&&Math.abs(f.offsetHeight-d.mapsH-4)>2)f.style.height=(d.mapsH+4)+'px';});});
+</script></body></html>

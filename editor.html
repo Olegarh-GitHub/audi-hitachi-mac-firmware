@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор прошивки</title>
+<link rel="stylesheet" href="wiki.css">
+<style>
+:root{--up:#d5f0d0;--down:#fbdcdc;--sel:#b8d4ff}
+.page{max-width:1180px;margin:0 auto;padding:12px 16px 60px}
+.top{font-size:13px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p{max-width:880px}
+.note{max-width:880px}
+.wikitable th,.wikitable td{padding:2px 6px;text-align:center;white-space:nowrap}
+.wikitable td.c{background:#fff;cursor:cell;user-select:none;min-width:38px}
+.wikitable td.c.up{background:var(--up)}.wikitable td.c.down{background:var(--down)}
+.wikitable td.c.w{box-shadow:inset 0 0 0 2px var(--warn)}
+.wikitable td.c.s{background:var(--sel)!important}
+.wikitable td.ro{background:#fff;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+button.main{background:#36c;border-color:#36c;color:#fff;font-weight:bold}
+button.main:disabled{background:#c8ccd1;border-color:#c8ccd1;cursor:default}
+input[type=text],input[type=number]{border:1px solid var(--line);border-radius:2px;padding:2px 6px}
+.warns{margin:4px 0 10px;padding-left:20px;color:var(--warn);font-size:13px}
+.ok{color:#14866d;font-size:13px}
+.legend span{display:inline-block;padding:0 6px;border:1px solid var(--line);margin-right:6px;font-size:12px}
+svg text{font-size:11px;fill:var(--muted)}
+pre.rep{background:var(--pale);border:1px solid var(--line);padding:8px;font-size:12px;overflow-x:auto;white-space:pre}
+</style></head><body><div class="page">
+<div class="top"><a href="index.html">← к описанию блоков</a> · <a href="maps.html">карты и графики</a></div>
+
+<h1>Редактор прошивки</h1>
+<div class="sub">Материал из разбора блоков MAC-14 (двигатель MC) и MAC-12D (двигатель 1B)</div>
+
+<div class="infobox"><div class="cap">Загруженная прошивка</div><table>
+<tr><th>Блок</th><td id="ib-block"></td></tr>
+<tr><th>Основа</th><td id="ib-src">заводская прошивка</td></tr>
+<tr><th>Изменено</th><td id="ib-cells">ничего</td></tr>
+<tr><th>Предупреждений</th><td id="ib-warn">нет</td></tr>
+<tr><th>Подпись</th><td id="ib-sig">нет</td></tr>
+</table></div>
+
+<p><b>Редактор прошивки</b> позволяет взять заводскую прошивку блока MAC-14 или MAC-12D, поменять в ней цель наддува,
+смесь N7 и карты зажигания и собрать готовый файл для записи в ПЗУ. Редактор показывает каждое изменение
+относительно заводских чисел и сам пересчитывает контрольную сумму, без которой блок не примет прошивку.</p>
+
+<div class="note">Всё, что вы меняете, вы делаете на свой страх и риск. Редактор проверяет только границы
+чисел и правильность файла. Он не знает, как поведёт себя ваш конкретный мотор: топливо в KA-Jetronic
+дозирует механика, и блок лишь подправляет смесь. Меняйте понемногу и проверяйте результат на машине,
+прежде чем делать следующий шаг.</div>
+
+<div class="toc"><b>Содержание</b><ol id="toc"></ol></div>
+
+<h2 id="how">Как работать с редактором</h2>
+<div class="tools"><label>Заводская прошивка: <select id="fw"><option value="mac14">MAC-14.bin (MC)</option><option value="mac12d">MAC-12D.bin (1B)</option></select></label></div>
+<p>Сначала выберите заводскую прошивку своего блока. Если у вас уже есть файл, собранный в этом редакторе,
+его можно открыть, и тогда правки загрузятся из него. Чужие доработанные прошивки редактор не открывает,
+потому что не может отличить в них правку карт от правки программы.</p>
+<div class="tools"><label>Открыть прошивку: <input type="file" id="open" accept=".bin,.BIN"></label>
+<button id="reset">Вернуть всё к заводским числам</button></div>
+<p>Ячейки выделяются мышью: щелчок выделяет одну ячейку, протягивание выделяет прямоугольник. Клавиши «+» и «−»
+меняют выделенные ячейки на один шаг, стрелки переводят выделение, а если набрать число и нажать Enter, оно
+запишется во все выделенные ячейки. Те же действия есть на кнопках над каждой картой.</p>
+<p class="legend"><span style="background:var(--up)">больше стока</span><span style="background:var(--down)">меньше стока</span><span style="box-shadow:inset 0 0 0 2px var(--warn)">стоит проверить</span>
+Заводское число видно во всплывающей подсказке над ячейкой. Обороты посчитаны по нашей оценке шкалы и могут отличаться от настоящих примерно на 10 %.</p>
+
+<div id="maps"></div>
+
+<h2 id="build">Сборка файла</h2>
+<p>Редактор записывает изменённые карты в копию заводской прошивки, добавляет подпись и подгоняет контрольную сумму.
+Подпись лежит в свободной области ПЗУ, которую программа блока не читает, и её видно в любом HEX-редакторе. По подписи
+понятно, что прошивка изменена, кто её собрал и когда.</p>
+<div class="tools"><label>Кто собрал (латиницей): <input type="text" id="author" maxlength="40" placeholder="например Oleg"></label></div>
+<div class="tools"><label><input type="checkbox" id="ack"> Я понимаю, что эта прошивка не проверена на моторе и что за её работу отвечаю я.</label></div>
+<div class="tools"><button class="main" id="buildbtn" disabled>Собрать .bin</button><span id="buildmsg"></span></div>
+<pre class="rep" id="report" hidden></pre>
+</div>
+
+<script>
+const B64 = {mac14: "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HraCEky3ghKw9/EkEkD29/I9toITPV0qAUy3ghEgCn+CEX+CE0+3ghK2gBh+4Xn/u4IRt4B9fs6A/////////86AAGH3qX70cP/////////FECcFpvV+9JN+9K///////4CnzoAAYgipfvOE/////2sIqScIcf0Rce8DIAt7AhEmBnIQA3ICEX7R0f//////zoAAYfepawhuJgNiEG5+87b///////////////////+GCLWAbicGtoCkfvMYfvNghUAmB7aA94UQJga2gBh+8nB+8nX////////////////2gBjBRsYEJALGBn7Qlv//9YCpJwrGEPWA9yYDfu8Pfu8S/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////86AAIb/5hjxyEokD+YZa3KRJwP2x57xyEslDraCFLDITbHITCQDtshMt4IUphh+413/veoK9oIUPX7m3f////+96gr2ghQ9fuae//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9vEBQB9mL2KsqI9v32YfXc9nbLscqI9aPKiA==", mac12d: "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cf0DIAlx/QPMCwD9AQDWVXsQQycPce/RzgBA31XO5ZnfVyAPchDRzgDX31XO5cnfVyAae0BDJweWWbHkViMJcT/HT5fIfv3Se4DHJvjFBCcce0DHJxHWzFwmAVrXzHGAyHHvx379gHJAx18g73G/x9bIxYAmJZbMgRklycqA18hf18qGgJfJ3lWmACZCxgjXypZBJjrGENfKIDTWyMVAJxLFICZ5egDMJnLKINfIhhl+/VXWynsQxyZHlsyBGSU63lXACCUDCCD51sqWySAR3lXACCUDCCD51sqWyaUAJhZcRCT4exDRJwNfIAYIjABCIj2GgCDml8nXynIQx4YFl8x9AMwnBXoAzCAsWN5XOu4A383fz4YZl8xyQMggQsUQJhd6AMwmEMoQ18iNOCAfcoDHT5fIl8wgdsUIJwzFBCcIxQInBMUBJgl6AMwmAo0nIGB6AMwmWHGAyN7P380gtXIgxyBNfwDL3M3OAAQFeQDLCSb53c05lssnCnsgxycjegDLJiaGCJXIJwNEIPmayJfIhQEmBo3NhhkgAoYZcd/HIAWGBXIgx5fMOYYFIO9x38d7AY0mTHuAyCZLlln25FQRJQNyApXABBEkA3H9ldaVe4DIJkCWWYEBJTB7wLwmK8UCJwTFYCYjewFnJwNdKxuWf4hghWAmCnsCgCYOexChJgmGECAGeyDHJ/dPxu8P1AMblwMOfus8lgiWA4UCJhHejicfjP8AJx6KApcD3I4gHd6OjP8AJw+E/ZcDzP8Ak44gC4T9IAKKApcDzP8A0wvdCztyELx7AbwmFnJAQ415lsGBAiQFTJfBIGlyAbxPIPZ7gGgmRHsCFyciewS8Jw6WvkyXvoEDJTFyDLsgLHH3u4YBl75yBLxyArwgHXsEvCYOlr5Ml76BAyUPcgO7IApx/buGAZe+cfu8ewi8Jwhxf7tx97wgCpbBTIECJQRywLtPl8GWCNwNO3sQQyYRchBDT1+XyJfM19fd0t3U19Y5////////////////////ppqNgGR4oMhwY1lSfXVpaYqFgoKmpqamzv8gxgS98UfO/yTGBL3/VM7/KL3/Z3sggH70zZZZveYt10695dPXUNZPWFjbTjk6PNZQveYPl07GBDg61lC95g+XT84ATtZRveYPOf///////////////3sEFycG9uOEfvHvfvIa//////////////////////////////////////////////////////////////////////////////////////////////////////5z/nPmVv5z/nP+Of505wrmVuZW5lY="};
+const FWS = {
+  mac14: {file: "MAC-14.bin", block: "Hitachi MAC-14, двигатель MC", base: 0xC000,
+          fix: 0xFA4A, sig: 0xFA50, sigEnd: 0xFB4A, magic: "MAC14-EDITOR v1", rpmK: 25.3},
+  mac12d: {file: "MAC-12D.bin", block: "Hitachi MAC-12D, двигатель 1B", base: 0xE000,
+           fix: 0xFF9E, sig: 0xFFA0, sigEnd: 0xFFEA, magic: "MAC12D-ED v1", rpmK: 25.3 * 256 / 254},
+};
+const FWID = (k => k in FWS ? k : "mac14")(new URLSearchParams(location.search).get("fw"));
+const FW = FWS[FWID];
+const STOCK = Uint8Array.from(atob(B64[FWID]), c => c.charCodeAt(0));
+const BASE = FW.base, FIX = FW.fix, SIG = FW.sig, SIG_END = FW.sigEnd, MAGIC = FW.magic;
+const STORE = "editor-" + FWID;
+let img = STOCK.slice();
+let srcName = "заводская прошивка " + FW.file;
+
+const rd = (a, n) => Array.from(STOCK.slice(a - BASE, a - BASE + n));
+const g = a => img[a - BASE];
+const s = (a, v) => { img[a - BASE] = v; };
+const fmt = (v, d) => v.toFixed(d).replace(".", ",").replace("-", "−");
+const rpm = u => Math.round(u * FW.rpmK / 10) * 10;
+const barAbs = u => fmt(u / 128, 2);
+
+function interp(x, xs, ys) {
+  const p = xs.map((v, i) => [v, ys[i]]).sort((a, b) => a[0] - b[0]);
+  if (x <= p[0][0]) return p[0][1];
+  if (x >= p[p.length - 1][0]) return p[p.length - 1][1];
+  for (let i = 1; i < p.length; i++) if (x <= p[i][0]) {
+    const [x0, y0] = p[i - 1], [x1, y1] = p[i];
+    return x1 === x0 ? y0 : y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+  }
+}
+
+// Цель наддува держится на ≈ 0,1 бар ниже текущего порога защиты (отсечки бензонасоса),
+// но не ниже заводского числа. Порог правится отдельной таблицей.
+const OB_MARGIN = 13;
+const OB_TOP = 250;     // ≈ 0,95 бар изб.: выше датчик на 2 бар абс. упирается в предел, и защита перестала бы срабатывать
+function boostMap(id, title, addr, axAddr, obAxAddr, obAddr, text) {
+  const ax = rd(axAddr, 8), obAx = rd(obAxAddr, 16);
+  const lim = () => ax.map(u => interp(u, obAx, Array.from({length: 16}, (_, i) => g(obAddr + i))));
+  const max = (r, c) => Math.max(Math.floor(lim()[c]) - OB_MARGIN, STOCK[addr - BASE + c]);
+  return {id, title, addr, rows: 1, cols: 8, boost: true, ax, lim, dep: obAddr,
+    rowLab: ["цель, бар изб."], colLab: ax.map(rpm), corner: "≈ об/мин",
+    show: v => fmt(v / 128 - 1, 2), parse: x => Math.round((x + 1) * 128), step: "0,01 бар",
+    min: () => 128, max, maxDiff: 13, bigText: "0,1 бар", jump: 13,
+    text: text + " Блок выключает бензонасос и записывает код неисправности, если давление долго держится выше " +
+      "порога защиты. Редактор не даёт поднять цель ближе чем на ≈ 0,1 бар к порогу, поэтому для большего наддува " +
+      "сначала поднимите порог в следующей таблице. " +
+      "Шаг блока ≈ 0,008 бар, и при вводе число округляется до ближайшего шага."};
+}
+function obMap(addr, axAddr, time) {
+  return {id: "ob", title: "Порог защиты от перенаддува", addr, rows: 1, cols: 16, ob: true,
+    rowLab: ["порог, бар изб."], colLab: rd(axAddr, 16).map(rpm), corner: "≈ об/мин",
+    show: v => fmt(v / 128 - 1, 2), parse: x => Math.round((x + 1) * 128), step: "0,01 бар",
+    min: () => 150, max: () => OB_TOP, maxDiff: 26, bigText: "0,2 бар", jump: 26,
+    text: `Если давление наддува держится выше этого порога дольше ${time}, блок`+"  считает это перенаддувом, " +
+      "выключает бензонасос и записывает код неисправности. Насос включится снова, когда давление опустится. " +
+      "Порог защищает мотор, если заклинит перепускной клапан турбины или порвётся шланг управления N75. Поднимайте " +
+      "его ровно настолько, насколько подняли цель, с запасом ≈ 0,1–0,15 бар. Выше ≈ 0,95 бар изб. редактор порог " +
+      "не пускает: там датчик давления упирается в свой предел, и защита перестала бы срабатывать совсем."};
+}
+const pct = {show: v => String(v), parse: x => Math.round(x), step: "1 %", min: () => 20, max: () => 90,
+             maxDiff: 6, bigText: "6 %", jump: 10};
+const deg = {show: v => String(v), parse: x => Math.round(x), step: "1°", min: () => 5, max: () => 60,
+             maxDiff: 2, jump: 6, earlierOnly: true};
+
+function mapsMac14() {
+  const n7rows = rd(0xC500, 16).map(v => v === 255 ? "полный газ" : v === 0 ? "холостой ход" : barAbs(v));
+  const ign = {rowLab: rd(0xC200, 16).map(barAbs), colLab: rd(0xC210, 16).map(rpm), corner: "бар абс. \\ ≈ об/мин"};
+  const n7 = {rowLab: n7rows, colLab: rd(0xC510, 16).map(rpm), corner: "бар абс. \\ ≈ об/мин"};
+  return [
+    boostMap("boost", "Цель наддува", 0xC718, 0xC710, 0xC210, 0xC220,
+      "Это давление, которое блок держит клапаном N75 при полном газе, в барах сверх атмосферного. " +
+      "С заводским порогом защиты цель можно поднять только на ≈ 0,07–0,1 бар."),
+    obMap(0xC220, 0xC210, "0,5–1 с"),
+    {id: "n7a", title: "Карта смеси N7", addr: 0xC300, rows: 16, cols: 16, ...n7, ...pct,
+     text: "Заполнение тактового клапана N7 в процентах: чем больше число, тем богаче смесь. На полном газе блок берёт " +
+       "верхнюю строку и сам прибавляет к ней 0,6 %, на холостом ходу берёт нижнюю. На частичной нагрузке прогретого " +
+       "мотора блок добавляет к карте поправку лямбда-регулирования, поэтому там правка карты в основном сдвигает " +
+       "точку, от которой работает регулятор. Обогащать смесь на полном газе безопаснее, чем обеднять."},
+    {id: "n7b", title: "Карта смеси N7 при обрыве лямбда-зонда", addr: 0xC400, rows: 16, cols: 16, ...n7, ...pct,
+     text: "Эту карту блок берёт вместо основной, когда видит обрыв цепи лямбда-зонда. Поправки по зонду тогда нет, " +
+       "поэтому смесь задаётся только этими числами. Если вы обогащали полный газ в основной карте, то же стоит " +
+       "сделать и здесь."},
+    {id: "ign1", title: "Основная карта зажигания", addr: 0xC000, rows: 16, cols: 16, ...ign, ...deg,
+     text: "Угол опережения зажигания на прогретом моторе в градусах коленвала. Чем больше число, тем позже искра. " +
+       "Редактор отмечает ячейки, где искра стала раньше заводской больше чем на 2°: ранняя искра под наддувом " +
+       "вызывает детонацию. Блок умеет отводить угол по датчикам детонации, но не больше чем на ≈ 8°."},
+    {id: "ign2", title: "Запасная карта зажигания", addr: 0xC100, rows: 16, cols: 16, ...ign, ...deg, laterThan: 0xC000,
+     text: "Эту карту блок включает на холодном моторе и при продолжительной детонации, поэтому искра в ней должна " +
+       "быть не раньше, чем в основной. Редактор отмечает ячейки, где это не так."},
+  ];
+}
+
+function mapsMac12d() {
+  const ign = {rowLab: rd(0xE200, 16).map(barAbs), colLab: rd(0xE210, 16).map(rpm), corner: "бар абс. \\ ≈ об/мин"};
+  const n7 = {rows: 1, cols: 16, rowLab: ["N7, %"], colLab: rd(0xE210, 16).map(rpm), corner: "≈ об/мин"};
+  const boostText = "Это давление, которое блок держит клапаном N75 при полном газе, в барах сверх атмосферного.";
+  return [
+    boostMap("bm", "Цель наддува, механическая коробка", 0xE3C8, 0xE3C0, 0xE210, 0xE230,
+      boostText + " Эту таблицу блок берёт, когда в проводке выбрана механическая коробка."),
+    boostMap("ba", "Цель наддува, автомат", 0xE3D0, 0xE3C0, 0xE210, 0xE230,
+      boostText + " Эту таблицу блок берёт, когда в проводке выбран автомат."),
+    obMap(0xE230, 0xE210, "1–2 с"),
+    {id: "n7m", title: "Смесь N7 на полном газе, ранняя карта, механика", addr: 0xE2F0, ...n7, ...pct,
+     text: "Заполнение тактового клапана N7 в процентах на полном газе: чем больше число, тем богаче смесь. " +
+       "Лямбда-регулирования у 1B нет, поэтому эти числа и задают смесь на полном газе. Эту таблицу блок берёт " +
+       "с ранней картой зажигания и механической коробкой. Обогащать смесь на полном газе безопаснее, чем обеднять."},
+    {id: "n7at", title: "Смесь N7 на полном газе, ранняя карта, автомат", addr: 0xE2E0, ...n7, ...pct,
+     text: "То же для ранней карты зажигания и автомата."},
+    {id: "n7l", title: "Смесь N7 на полном газе, поздняя карта", addr: 0xE2D0, ...n7, ...pct,
+     text: "Эту таблицу блок берёт с поздней картой зажигания при любой коробке."},
+    {id: "ie", title: "Ранняя карта зажигания", addr: 0xE000, rows: 16, cols: 16, ...ign, ...deg,
+     text: "Угол опережения зажигания в градусах коленвала. Чем больше число, тем позже искра. Какую из двух карт " +
+       "берёт блок, задаёт переключатель или перемычка в проводке. Редактор отмечает ячейки, где искра стала раньше " +
+       "заводской больше чем на 2°: ранняя искра под наддувом вызывает детонацию."},
+    {id: "il", title: "Поздняя карта зажигания", addr: 0xE100, rows: 16, cols: 16, ...ign, ...deg, laterThan: 0xE000,
+     text: "Карта для худшего топлива: искра в ней позже, чем в ранней. Редактор отмечает ячейки, где искра " +
+       "стала раньше, чем в ранней карте, если на заводе так не было."},
+  ];
+}
+
+const MAPS = FWID === "mac12d" ? mapsMac12d() : mapsMac14();
+const EDITABLE = MAPS.map(m => [m.addr, m.addr + m.rows * m.cols]);
+
+const at = (m, r, c) => m.addr + r * m.cols + c;
+const sel = {};       // id -> {r0,c0,r1,c1}
+let active = null, typed = "";
+
+function warnsOf(m) {
+  const out = [], bad = new Set();
+  let early = 0, jumps = 0, inv = 0, big = 0;
+  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) {
+    const a = at(m, r, c), v = g(a), st = STOCK[a - BASE];
+    const d = m.earlierOnly ? st - v : Math.abs(v - st);
+    if (d > m.maxDiff) { bad.add(r * m.cols + c); m.earlierOnly ? early++ : big++; }
+    const o = m.laterThan + r * m.cols + c;
+    if (m.laterThan && v < g(o) && !(st < STOCK[o - BASE])) { bad.add(r * m.cols + c); inv++; }
+    for (const [rr, cc] of [[r, c + 1], [r + 1, c]]) {
+      if (rr >= m.rows || cc >= m.cols) continue;
+      const a2 = at(m, rr, cc);
+      const dj = Math.abs(v - g(a2)), ds = Math.abs(st - STOCK[a2 - BASE]);
+      if (dj > m.jump && dj > ds) { bad.add(r * m.cols + c); bad.add(rr * m.cols + cc); jumps++; }
+    }
+  }
+  if (early) out.push(`В ${early} яч. искра раньше заводской больше чем на ${m.maxDiff}°.`);
+  if (big) out.push(`В ${big} яч. число отличается от заводского больше чем на ${m.bigText}.`);
+  if (m.boost) {
+    const lim = m.lim(), n = lim.filter((v, c) => g(m.addr + c) > Math.floor(v) - OB_MARGIN).length;
+    if (n) out.push(`В ${n} точках цель ближе чем на 0,1 бар к порогу защиты: при броске давления блок выключит бензонасос.`);
+  }
+  if (inv) out.push(`В ${inv} яч. искра раньше, чем в ${FWID === "mac12d" ? "ранней" : "основной"} карте.`);
+  if (jumps) out.push(`Между соседними ячейками есть резкие скачки (${jumps}), которых нет в заводской карте.`);
+  return {out, bad};
+}
+
+function render(m) {
+  const el = document.getElementById("w-" + m.id), {out, bad} = warnsOf(m), q = sel[m.id];
+  let h = `<table class="wikitable"><tr><th>${m.corner}</th>${m.colLab.map(x => `<th>${x}</th>`).join("")}</tr>`;
+  for (let r = 0; r < m.rows; r++) {
+    h += `<tr><th>${m.rowLab[r]}</th>`;
+    for (let c = 0; c < m.cols; c++) {
+      const a = at(m, r, c), v = g(a), st = STOCK[a - BASE];
+      let cl = "c" + (v > st ? " up" : v < st ? " down" : "") + (bad.has(r * m.cols + c) ? " w" : "");
+      if (q && r >= Math.min(q.r0, q.r1) && r <= Math.max(q.r0, q.r1) && c >= Math.min(q.c0, q.c1) && c <= Math.max(q.c0, q.c1)) cl += " s";
+      h += `<td class="${cl}" data-m="${m.id}" data-r="${r}" data-c="${c}" title="завод: ${m.show(st)}">${m.show(v)}</td>`;
+    }
+    h += "</tr>";
+  }
+  if (m.boost) {
+    h += `<tr><th>порог защиты</th>${m.lim().map(v => `<td class="ro">${fmt(v / 128 - 1, 2)}</td>`).join("")}</tr>`;
+    h += `<tr><th>предел редактора</th>${m.lim().map((v, i) => `<td class="ro">${m.show(m.max(0, i))}</td>`).join("")}</tr>`;
+  }
+  el.innerHTML = h + "</table>";
+  document.getElementById("v-" + m.id).innerHTML = out.length
+    ? `<ul class="warns">${out.map(x => `<li>${x}</li>`).join("")}</ul>` : `<div class="ok">Замечаний нет.</div>`;
+  if (m.boost) chart(m);
+}
+
+function chart(m) {
+  const W = 560, H = 220, L = 44, B = 30, T = 10, R = 26;
+  const xs = m.ax, x0 = xs[0], x1 = xs[xs.length - 1], lim = m.lim();
+  const all = [...rd(m.addr, 8), ...Array.from({length: 8}, (_, i) => g(m.addr + i)), ...lim];
+  const y0 = Math.min(...all) - 4, y1 = Math.max(...all) + 4;
+  const X = u => L + (u - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  const path = (ys, st) => `<polyline fill="none" ${st} points="${xs.map((u, i) => X(u) + "," + Y(ys[i])).join(" ")}"/>`;
+  let ticks = "";
+  for (let b = Math.ceil((y0 / 128 - 1) * 10); b <= (y1 / 128 - 1) * 10; b++)
+    ticks += `<line x1="${L}" x2="${W - R}" y1="${Y((b / 10 + 1) * 128)}" y2="${Y((b / 10 + 1) * 128)}" stroke="#eaecf0"/>` +
+      `<text x="${L - 4}" y="${Y((b / 10 + 1) * 128) + 4}" text-anchor="end">${fmt(b / 10, 1)}</text>`;
+  xs.forEach(u => ticks += `<text x="${X(u)}" y="${H - 12}" text-anchor="middle">${rpm(u)}</text>`);
+  document.getElementById("c-" + m.id).innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="график цели наддува">${ticks}` +
+    path(lim, 'stroke="#d33" stroke-dasharray="5 4" stroke-width="1.5"') +
+    path(rd(m.addr, 8), 'stroke="#72777d" stroke-dasharray="2 3" stroke-width="1.5"') +
+    path(Array.from({length: 8}, (_, i) => g(m.addr + i)), 'stroke="#36c" stroke-width="2.5"') +
+    `<text x="${W / 2}" y="${H - 1}" text-anchor="middle">≈ об/мин; давление в бар изб.</text></svg>` +
+    `<div class="legend"><span style="border-color:#36c;color:#36c">цель</span><span>завод (точки)</span><span style="color:#d33;border-color:#d33">порог защиты</span></div>`;
+}
+
+function changed() {
+  let cells = 0;
+  for (const [a, b] of EDITABLE) for (let x = a; x < b; x++) if (g(x) !== STOCK[x - BASE]) cells++;
+  return cells;
+}
+
+function refreshInfo() {
+  const n = changed(), w = MAPS.reduce((k, m) => k + warnsOf(m).out.length, 0);
+  document.getElementById("ib-src").textContent = srcName;
+  document.getElementById("ib-cells").textContent = n ? `${n} яч. в ${MAPS.filter(m => mapChanged(m)).length} картах` : "ничего";
+  document.getElementById("ib-warn").textContent = w || "нет";
+  try { localStorage.setItem(STORE, JSON.stringify(EDITABLE.map(([a, b]) => Array.from(img.slice(a - BASE, b - BASE))))); } catch (e) {}
+}
+const mapChanged = m => { for (let i = 0; i < m.rows * m.cols; i++) if (g(m.addr + i) !== STOCK[m.addr - BASE + i]) return true; return false; };
+
+function apply(m, fn) {
+  const q = sel[m.id]; if (!q) return;
+  for (let r = Math.min(q.r0, q.r1); r <= Math.max(q.r0, q.r1); r++)
+    for (let c = Math.min(q.c0, q.c1); c <= Math.max(q.c0, q.c1); c++) {
+      const a = at(m, r, c), v = fn(g(a), STOCK[a - BASE]);
+      if (v === null || isNaN(v)) continue;
+      s(a, Math.max(m.min(r, c), Math.min(m.max(r, c), v, 255), 0));
+    }
+  render(m); MAPS.filter(x => x.laterThan === m.addr || x.dep === m.addr).forEach(render); refreshInfo();
+}
+
+function parseNum(t) { return parseFloat(String(t).trim().replace(",", ".").replace("−", "-")); }
+
+function build() {
+  const host = document.getElementById("maps");
+  for (const m of MAPS) {
+    host.insertAdjacentHTML("beforeend",
+      `<section id="sec-${m.id}"><h2 id="${m.id}">${m.title}</h2><p>${m.text}</p>` +
+      `<div class="tools"><button data-a="dec">− шаг</button><button data-a="inc">+ шаг</button>` +
+      `<input type="text" size="6" placeholder="число"><button data-a="set">Задать</button>` +
+      `<button data-a="stock">Вернуть заводское</button><button data-a="all">Выделить всё</button>` +
+      `<span class="sub">шаг ${m.step}</span></div>` +
+      `<div class="tw" id="w-${m.id}"></div><div id="v-${m.id}"></div>` + (m.boost ? `<div id="c-${m.id}"></div>` : "") +
+      `</section>`);
+    const box = document.getElementById("sec-" + m.id).querySelector(".tools");
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      active = m;
+      if (b.dataset.a === "inc") apply(m, v => v + 1);
+      if (b.dataset.a === "dec") apply(m, v => v - 1);
+      if (b.dataset.a === "stock") apply(m, (v, st) => st);
+      if (b.dataset.a === "all") { sel[m.id] = {r0: 0, c0: 0, r1: m.rows - 1, c1: m.cols - 1}; render(m); }
+      if (b.dataset.a === "set") { const x = parseNum(box.querySelector("input").value); if (!isNaN(x)) apply(m, () => m.parse(x)); }
+    });
+    box.querySelector("input").addEventListener("keydown", e => {
+      if (e.key === "Enter") { const x = parseNum(e.target.value); if (!isNaN(x)) { active = m; apply(m, () => m.parse(x)); } }
+    });
+    render(m);
+  }
+  let drag = false;
+  host.addEventListener("mousedown", e => {
+    const td = e.target.closest("td.c"); if (!td) return;
+    e.preventDefault(); drag = true; typed = "";
+    const m = MAPS.find(x => x.id === td.dataset.m); active = m;
+    for (const k in sel) if (k !== m.id) { delete sel[k]; render(MAPS.find(x => x.id === k)); }
+    sel[m.id] = {r0: +td.dataset.r, c0: +td.dataset.c, r1: +td.dataset.r, c1: +td.dataset.c}; render(m);
+  });
+  host.addEventListener("mouseover", e => {
+    const td = e.target.closest("td.c"); if (!drag || !td || !active || td.dataset.m !== active.id) return;
+    const q = sel[active.id]; q.r1 = +td.dataset.r; q.c1 = +td.dataset.c; render(active);
+  });
+  document.addEventListener("mouseup", () => drag = false);
+  document.addEventListener("keydown", e => {
+    if (!active || !sel[active.id] || e.target.tagName === "INPUT") return;
+    const m = active, q = sel[m.id];
+    if (e.key === "+" || e.key === "=") { apply(m, v => v + 1); e.preventDefault(); }
+    else if (e.key === "-" || e.key === "_") { apply(m, v => v - 1); e.preventDefault(); }
+    else if (e.key.startsWith("Arrow")) {
+      const dr = {ArrowUp: -1, ArrowDown: 1}[e.key] || 0, dc = {ArrowLeft: -1, ArrowRight: 1}[e.key] || 0;
+      q.r1 = Math.max(0, Math.min(m.rows - 1, q.r1 + dr)); q.c1 = Math.max(0, Math.min(m.cols - 1, q.c1 + dc));
+      if (!e.shiftKey) { q.r0 = q.r1; q.c0 = q.c1; }
+      render(m); e.preventDefault();
+    } else if (/^[0-9.,]$/.test(e.key)) {
+      const inp = document.getElementById("sec-" + m.id).querySelector(".tools input");
+      inp.value = e.key; inp.focus(); e.preventDefault();
+    } else if (e.key === "Escape") { delete sel[m.id]; render(m); }
+  });
+}
+
+// ---- открыть файл
+function sigText(b) {
+  let t = "";
+  for (let a = SIG; a < SIG_END && b[a - BASE] !== 0 && b[a - BASE] !== 0xFF; a++) t += String.fromCharCode(b[a - BASE]);
+  return t.startsWith(MAGIC) ? t : "";
+}
+function inEditable(a) {
+  return EDITABLE.some(([x, y]) => a >= x && a < y) || (a >= FIX && a < SIG_END);
+}
+document.getElementById("open").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const b = new Uint8Array(await f.arrayBuffer());
+  if (b.length !== STOCK.length) { alert(`Это не прошивка ${FW.file}: файл должен быть ровно ${STOCK.length} байт.`); return; }
+  if (b.reduce((x, y) => x + y, 0) % 256) { alert("Контрольная сумма файла не сходится, блок такую прошивку не примет. Редактор её не откроет."); return; }
+  let other = 0;
+  for (let a = BASE; a < BASE + STOCK.length; a++) if (b[a - BASE] !== STOCK[a - BASE] && !inEditable(a)) other++;
+  if (other) { alert(`В файле изменено ${other} байт вне карт, которые знает редактор. Это может быть другая версия программы или чужая доработка, поэтому редактор файл не откроет.`); return; }
+  img = STOCK.slice();
+  for (const [x, y] of EDITABLE) for (let a = x; a < y; a++) img[a - BASE] = b[a - BASE];
+  srcName = f.name;
+  const sg = sigText(b);
+  document.getElementById("ib-sig").textContent = sg ? sg.replace(MAGIC + ";", "").split(";").join(", ") : "нет";
+  MAPS.forEach(render); refreshInfo();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Вернуть все карты к заводским числам?")) return;
+  img = STOCK.slice(); srcName = "заводская прошивка " + FW.file; document.getElementById("ib-sig").textContent = "нет";
+  MAPS.forEach(render); refreshInfo();
+});
+
+// ---- сборка
+const ack = document.getElementById("ack"), btn = document.getElementById("buildbtn");
+ack.addEventListener("change", () => btn.disabled = !ack.checked);
+btn.addEventListener("click", () => {
+  const author = document.getElementById("author").value.replace(/[^\x20-\x7E]/g, "").replace(/;/g, ",").trim() || "anonymous";
+  const date = new Date().toISOString().slice(0, 10);
+  const maps = MAPS.filter(mapChanged).map(m => m.id);
+  if (!maps.length && !confirm("Вы ничего не изменили. Всё равно собрать файл с подписью?")) return;
+  const out = STOCK.slice();
+  for (const [x, y] of EDITABLE) for (let a = x; a < y; a++) out[a - BASE] = img[a - BASE];
+  let sig = `${MAGIC};FREE, NOT FOR SALE;by ${author};${date};maps ${maps.join(",") || "none"}`;
+  if (sig.length >= SIG_END - SIG) sig = `${MAGIC};FREE;by ${author.slice(0, 16)};${date};maps ${maps.join(",") || "none"}`;
+  sig = sig.slice(0, SIG_END - SIG - 1);
+  for (let a = FIX; a < SIG_END; a++) out[a - BASE] = 0xFF;
+  for (let i = 0; i < sig.length; i++) out[SIG - BASE + i] = sig.charCodeAt(i);
+  out[SIG - BASE + sig.length] = 0;
+  out[FIX - BASE] = 0;
+  out[FIX - BASE] = (256 - out.reduce((x, y) => x + y, 0) % 256) % 256;
+  if (out.reduce((x, y) => x + y, 0) % 256 !== 0) { alert("Контрольная сумма не сошлась, файл не собран."); return; }
+
+  let rep = `Прошивка ${FW.file}, собрана ${date}, автор ${author}\nПодпись: ${sig}\n`;
+  for (const m of MAPS) {
+    if (!mapChanged(m)) continue;
+    rep += `\n${m.title}\n`;
+    for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) {
+      const a = at(m, r, c);
+      if (out[a - BASE] !== STOCK[a - BASE])
+        rep += `  ${m.rowLab[r]}, ${m.colLab[c]} об/мин: ${m.show(STOCK[a - BASE])} → ${m.show(out[a - BASE])}\n`;
+    }
+    for (const w of warnsOf(m).out) rep += `  ! ${w}\n`;
+  }
+  const r = document.getElementById("report"); r.hidden = false; r.textContent = rep;
+  const name = `${FWID}_${author.replace(/[^A-Za-z0-9]/g, "") || "custom"}_${date}.bin`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([out], {type: "application/octet-stream"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  document.getElementById("buildmsg").textContent = `Файл ${name} собран, контрольная сумма сходится.`;
+});
+
+// ---- старт: восстановить незаконченную работу из браузера
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (saved && saved.length === EDITABLE.length)
+    EDITABLE.forEach(([a, b], k) => { if (saved[k].length === b - a) saved[k].forEach((v, i) => img[a - BASE + i] = v); });
+} catch (e) {}
+document.getElementById("ib-block").textContent = FW.block;
+const fwSel = document.getElementById("fw"); fwSel.value = FWID;
+fwSel.addEventListener("change", () => { location.search = "?fw=" + fwSel.value; });
+document.getElementById("toc").innerHTML = [["how", "Как работать с редактором"], ...MAPS.map(m => [m.id, m.title]), ["build", "Сборка файла"]]
+  .map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("");
+build(); refreshInfo();
+</script></body></html>

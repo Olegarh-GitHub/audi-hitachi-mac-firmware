@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор MC</title>
+<style>
+:root{--bg:#14161a;--panel:#1d2026;--line:#2c313a;--text:#e6e8eb;--dim:#8a919c;--acc:#f0a020;--ok:#3cc47c;--bad:#e5484d;--blue:#4c9be8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .note{color:var(--dim);font-size:12px}
+main{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(280px,1fr) minmax(300px,1fr);gap:12px;padding:12px 16px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.gauges{display:flex;gap:8px;justify-content:space-around;flex-wrap:wrap}
+.gauge text{fill:var(--text);font-family:inherit}
+.lamps{display:flex;gap:10px;margin-top:10px;justify-content:center}
+.lamp{padding:4px 12px;border-radius:6px;border:1px solid var(--line);font-weight:700;font-size:12px;color:#55300a;background:#3a2a10}
+.lamp.on{background:var(--acc);color:#2a1800;box-shadow:0 0 14px var(--acc)}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row label{width:140px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc)}
+.val{width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--text);padding:5px 10px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--acc);color:#1a1000;font-weight:600}
+.key{display:flex;gap:6px}
+.key button,.btn{background:#262a31;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit}
+.key button.on{border-color:var(--acc);color:var(--acc)}
+.btn.danger{border-color:#5a2a2c}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:4px 2px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+td.u{color:var(--dim);width:48px;text-align:left;font-weight:400}
+canvas{width:100%;height:150px;display:block;background:#111317;border-radius:6px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
+.legend{flex-wrap:wrap}.lg{cursor:pointer;user-select:none}.lg.off{opacity:.35;text-decoration:line-through}
+.full{grid-column:1/-1}
+canvas{width:100%;display:block}
+.ign{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+.ign th{color:var(--dim);font-weight:400;padding:2px 3px;text-align:center}
+.ign td{text-align:center;padding:3px 0;border:1px solid var(--bg);color:#f2f2f2}
+.ign td.near{outline:1px solid #fff8;outline-offset:-2px}
+.ign td.hit{outline:2px solid #fff;outline-offset:-2px;font-weight:700}
+.scroll{overflow-x:auto}
+.info{color:var(--dim);font-size:12px;margin-top:6px}
+.sensors{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+select{background:#262a31;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.map{display:grid;grid-template-columns:repeat(16,1fr);gap:1px;margin-top:6px}
+.map div{aspect-ratio:1;border-radius:2px}
+.span2{grid-column:span 2}
+@media(max-width:1000px){.span2{grid-column:auto}}
+.codes{font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Симулятор двигателя MC · KA-Jetronic + MAC-14</h1>
+  <span class="note" id="status">Загрузка прошивки…</span><span style="flex:1"></span><span class="note" id="romName">Заводская MAC-14</span><label class="btn" style="cursor:pointer">Прошивка…<input type="file" id="romFile" accept=".bin,.BIN" hidden></label><button class="btn" id="romStock" hidden>Заводская</button><label class="note">Скорость времени <select id="speed"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option></select></label><button class="btn" id="sound">Звук</button><button class="btn" id="reset">Сброс</button>
+</header>
+<main>
+
+<section class="card">
+  <h2>Приборы</h2>
+  <div class="gauges">
+    <svg class="gauge" id="tach" width="220" height="200" viewBox="0 0 220 200"></svg>
+    <svg class="gauge" id="boost" width="170" height="200" viewBox="0 0 170 200"></svg>
+  </div>
+  <div class="lamps">
+    <span class="lamp" id="check">CHECK</span>
+    <span class="lamp" id="charge">БАТАРЕЯ</span>
+    <span class="lamp" id="oil">МАСЛО</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Управление</h2>
+  <div class="row"><label>Ключ</label>
+    <div class="key" id="key">
+      <button data-k="0">Выкл</button><button data-k="1">Зажигание</button><button data-k="2">Стартер</button>
+    </div>
+  </div>
+  <div class="row"><label>Педаль газа</label><input type="range" id="pedal" min="0" max="100" value="0"><span class="val" id="pedalV">0 %</span></div>
+  <div class="row"><label>Тормоз</label><input type="range" id="brake" min="0" max="100" value="0"><span class="val" id="brakeV">0 %</span></div>
+  <div class="row"><label>Передача</label>
+    <div class="seg" id="gear"><button>N</button><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
+  </div>
+  <div class="row"><label>Погода</label>
+    <div class="seg" id="season"><button>Зима −20 °C</button><button>Межсезонье +5 °C</button><button>Лето +30 °C</button></div>
+  </div>
+  <div class="row"><label>Базовая смесь</label><input type="range" min="-40" max="40" value="0" id="mix"><span class="val" id="mixV">0 %</span></div>
+  <div class="row" style="margin-top:14px"><label>Диагностика</label>
+    <button class="btn" id="diag">Контакт 5 на массу</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Неисправности датчиков</h2>
+  <div class="sensors">
+    <span>G28 датчик оборотов</span><select data-fault="0"><option value="0">исправен</option><option value="1">обрыв</option></select>
+    <span>G40 датчик Холла</span><select data-fault="1"><option value="0">исправен</option><option value="1">обрыв</option></select>
+    <span>G4 датчик метки</span><select data-fault="2"><option value="0">исправен</option><option value="1">обрыв</option></select>
+    <span>G62 температура ОЖ</span><select data-fault="3"><option value="0">исправен</option><option value="1">обрыв</option><option value="2">замыкание</option></select>
+    <span>G71 давление наддува</span><select data-fault="4"><option value="0">исправен</option><option value="1">обрыв</option><option value="2">замыкание</option></select>
+    <span>G39 лямбда-зонд</span><select data-fault="5"><option value="0">исправен</option><option value="1">обрыв</option><option value="2">замыкание</option></select>
+    <span>G42 температура воздуха</span><select data-fault="6"><option value="0">исправен</option><option value="1">обрыв</option><option value="2">замыкание</option></select>
+  </div>
+  <h2 style="margin-top:14px">Память неисправностей</h2>
+  <div class="codes" id="codes">—</div>
+</section>
+
+<section class="card span2">
+  <h2>Графики, последние 10 секунд</h2>
+  <canvas id="chart" width="900" height="150"></canvas>
+  <div class="legend" id="chartLegend"></div>
+</section>
+
+<section class="card">
+  <h2>Что считает блок</h2>
+  <table>
+    <tr><td>Обороты</td><td id="t_rpm">—</td><td class="u">об/мин</td></tr>
+    <tr><td>Скважность N7</td><td id="t_n7">—</td><td class="u">%</td></tr>
+    <tr><td>Угол опережения</td><td id="t_ign">—</td><td class="u">° до ВМТ</td></tr>
+    <tr><td>Клапан наддува N75</td><td id="t_n75">—</td><td class="u">%</td></tr>
+    <tr><td>Давление во впуске</td><td id="t_map">—</td><td class="u">бар</td></tr>
+    <tr><td>Температура ОЖ</td><td id="t_clt">—</td><td class="u">°C</td></tr>
+    <tr><td>Лямбда-зонд</td><td id="t_lam">—</td><td class="u">мВ</td></tr>
+    <tr><td>Скорость</td><td id="t_kmh">—</td><td class="u">км/ч</td></tr>
+    <tr><td>Разгон 0–100 км/ч</td><td id="t_acc">—</td><td class="u">с</td></tr>
+    <tr><td>Напряжение бортсети</td><td id="t_ubat">—</td><td class="u">В</td></tr>
+  </table>
+  
+</section>
+
+<section class="card full">
+  <h2>Осциллограф линий блока</h2>
+  <div class="seg" id="scopeTabs" style="display:inline-flex;margin-bottom:8px"></div>
+  <canvas id="scope" width="1400" height="260"></canvas>
+  <div class="legend" id="scopeLegend"></div>
+  <div class="info" id="scopeInfo"></div>
+</section>
+
+<section class="card full">
+  <h2>Карта зажигания</h2>
+  <div class="info" id="ignInfo" style="margin:0 0 8px"></div>
+  <div class="scroll"><table class="ign" id="ign"></table></div>
+  <div class="info">Цифры в ячейках — угол опережения в градусах до ВМТ: зелёным выделен поздний угол, красным ранний. Белой рамкой отмечена ячейка, ближайшая к режиму, тонкой — четыре ячейки, между которыми блок интерполирует. Положение отметки цилиндра относительно ВМТ не замерено, поэтому все углы могут быть сдвинуты на одну и ту же величину. Шкала оборотов посчитана при 25,3 об/мин на единицу. Это масштаб окна счёта 8,78 мс, и с ним сходится замер включения N115.</div>
+</section>
+
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

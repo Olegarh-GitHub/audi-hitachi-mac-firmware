@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J17 — Реле бензонасоса</title><link rel="stylesheet" href="wiki.css"></head><body>
+<header class="site-head"><div class="wrap"><a class="name" href="index.html">Блоки MAC-14 и MAC-12D</a>
+<small>Audi MC и 1B: как работает программа блока управления KA-Jetronic</small></div></header>
+<div class="wrap layout" id="layout">
+<aside><button class="toggle" id="tog" title="свернуть / развернуть меню" aria-label="меню">☰ меню</button>
+<nav class="nav"><div class="grp">Начало</div><a href="index.html">Об этом сайте</a><div class="grp">Исполнительные устройства</div><a href="n.html">N — Катушка зажигания</a><a href="n7.html">N7 — Тактовый клапан смеси</a><a href="n17.html">N17 — Пусковая форсунка</a><a href="n65.html">N65 — Клапан отсечки топлива</a><a href="n70.html">N70 — Коммутатор зажигания</a><a href="n75.html">N75 — Клапан регулирования наддува</a><a href="n80.html">N80 — Клапан продувки адсорбера</a><a href="n115.html">N115 — Отсечной клапан вентиляции бака</a><div class="grp">Датчики и выключатели</div><a href="f.html">F — Выключатель стоп-сигналов</a><a href="f60.html">F60 — Концевик холостого хода</a><a href="f76.html">F76 — Термовыключатель перегрева ОЖ</a><a href="f81.html">F81 — Концевик полной нагрузки</a><a href="g4.html">G4 — Датчик опорной метки</a><a href="g28.html">G28 — Датчик оборотов</a><a href="g39.html">G39 — Лямбда-зонд</a><a href="g40.html">G40 — Датчик Холла в распределителе</a><a href="g42.html">G42 — Датчик температуры воздуха</a><a href="g61-g66.html">G61, G66 — Датчики детонации</a><a href="g62.html">G62 — Датчик температуры ОЖ</a><a href="g71.html">G71 — Датчик давления во впуске</a><div class="grp">Блоки, реле, лампа</div><a href="j17.html" class="on">J17 — Реле бензонасоса</a><a href="j128.html">J128 — Блок индикации с бортовым компьютером</a><a href="j142.html">J142 — Блок стабилизации холостого хода</a><a href="k66.html">K66 — Контрольная лампа VEZ</a><div class="grp">Функции</div><a href="karta-zazhiganiya.html">Карта зажигания</a><a href="regulirovanie-detonatsii.html">Регулирование детонации</a><a href="dls.html">DLS — Стабилизация холостого хода углом</a><a href="smyagchenie-ryvka.html">Смягчение рывка</a><a href="nakoplenie-katushki.html">Накопление катушки</a><a href="zaschity.html">Защиты</a><a href="lyambda-regulirovanie.html">Лямбда-регулирование</a><a href="pamyat-oshibok-i-kody.html">Память ошибок и коды</a><a href="blink-kody-i-test-ispolniteley.html">Блинк-коды и тест исполнителей</a><a href="diagnostika-po-k-linii.html">Диагностика по K-линии</a><a href="sinhronizatsiya-i-oboroty.html">Синхронизация и обороты</a><a href="tik-i-zadachi.html">Тик и задачи</a><a href="kodirovka-at-hs-i-cal-bund.html">Кодировка AT/HS и CAL/BUND</a><a href="sbros-i-kontrolnaya-summa.html">Сброс и контрольная сумма</a><div class="grp">Карты и программа</div><a href="maps.html">Карты и графики</a><a href="editor.html">Редактор прошивки</a><a href="prog-mac14.html">Листинг MAC-14</a><a href="prog-mac12d.html">Листинг MAC-12D</a><a href="files.html">Файлы</a></nav></aside>
+<main><h1>J17. Kraftstoffpumpenrelais. Реле бензонасоса</h1><div class="toc"><b>Содержание</b><ol><li><a href="#s-naznachenie">Назначение</a></li><li><a href="#s-rezhimy">Режимы</a></li><li><a href="#s-programma">Программа</a></li></ol></div><h3 id="s-naznachenie">Назначение</h3>
+<p>Реле включает бензонасос и питание цепи 87a. По SSP предварительной прокачки при включении зажигания нет: насос включается, когда появляются обороты.</p>
+<p>Какой выход блока управляет реле, мы определили по коду и по логике, которая совпадает с SSP.</p>
+<h3 id="s-rezhimy">Режимы</h3>
+<h4>Выключен</h4>
+<p>При включении зажигания блок держит насос выключенным. Пока нет синхронизации, то есть мотор не крутится, насос тоже выключен.</p>
+<h4>Включён</h4>
+<p>Как только на прокрутке появляется синхронизация, блок включает насос, и тот работает, пока мотор крутится.</p>
+<h4>Выключен защитами</h4>
+<p>Блок выключает насос при превышении оборотов, при перенаддуве и когда на автомате срабатывает защита гидротрансформатора. Если датчик давления неисправен, защиты по давлению не работают.</p>
+<h4>Тест исполнителей (код 4433)</h4>
+<p>В тесте блок включает насос без проверок.</p>
+<h3 id="s-programma">Программа</h3>
+<div class="code"><pre><span class="lb"><a href="prog-mac14.html#loc_EF12">loc_EF12</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF12">EF12</a></span>  <span class="by">C6 20</span>      <span class="in">LDAB  #$20           </span><span class="cm">; синхронизация по G4/Холлу есть ($8095.5)?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF14">EF14</a></span>  <span class="by">F5 80 95</span>   <span class="in">BITB  $8095          </span><span class="cm">; проверить</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF17">EF17</a></span>  <span class="by">26 03</span>      <span class="in">BNE   <a href="prog-mac14.html#loc_EF1C">loc_EF1C</a>       </span><span class="cm">; да — дальше</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EF19">loc_EF19</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF19">EF19</a></span>  <span class="by">33</span>         <span class="in">PULB                 </span><span class="cm">; снять копию</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF1A">EF1A</a></span>  <span class="by">20 44</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_EF60">loc_EF60</a>       </span><span class="cm">; нет синхронизации — насос выключить</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EF1C">loc_EF1C</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF1C">EF1C</a></span>  <span class="by">85 80</span>      <span class="in">BITA  #$80           </span><span class="cm">; превышение оборотов ($8028.7)?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF1E">EF1E</a></span>  <span class="by">27 0A</span>      <span class="in">BEQ   <a href="prog-mac14.html#loc_EF2A">loc_EF2A</a>       </span><span class="cm">; нет — дальше</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF20">EF20</a></span>  <span class="by">C6 04</span>      <span class="in">LDAB  #$04           </span><span class="cm">; бит ошибки 2214</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF22">EF22</a></span>  <span class="by">FA 80 9F</span>   <span class="in">ORAB  $809F          </span><span class="cm">; к памяти ошибок</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF25">EF25</a></span>  <span class="by">F7 80 9F</span>   <span class="in">STAB  $809F          </span><span class="cm">; записать</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF28">EF28</a></span>  <span class="by">20 EF</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_EF19">loc_EF19</a>       </span><span class="cm">; при превышении оборотов насос выключается</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EF2A">loc_EF2A</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF2A">EF2A</a></span>  <span class="by">C6 FB</span>      <span class="in">LDAB  #$FB           </span><span class="cm">; превышения нет: бит 2214 снять</span></span>
+  …
+<span class="lb"><a href="prog-mac14.html#loc_EF5B">loc_EF5B</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF5B">EF5B</a></span>  <span class="by">72 40 17</span>   <span class="in">OIM   #$40,PORT6     </span><span class="cm">; PORT6.6 = 1: реле бензонасоса J17 включено [Пр]</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF5E">EF5E</a></span>  <span class="by">20 03</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_EF63">loc_EF63</a>       </span><span class="cm">; дальше</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EF60">loc_EF60</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEF60">EF60</a></span>  <span class="by">71 BF 17</span>   <span class="in">AIM   #$BF,PORT6     </span><span class="cm">; PORT6.6 = 0: J17 выключено, насос стоит [Пр]</span></span></pre><a class="goto" href="prog-mac14.html#aEF12">открыть это место в листинге →</a></div><div class="pn"><span><a href="g71.html">← G71 — Датчик давления во впуске</a></span><span><a href="j128.html">J128 — Блок индикации с бортовым компьютером →</a></span></div></main></div>
+<script>
+const lay=document.getElementById('layout');
+if(matchMedia('(max-width:800px)').matches)lay.classList.add('collapsed');
+document.getElementById('tog').onclick=()=>lay.classList.toggle('collapsed');
+addEventListener('message',e=>{const d=e.data;if(!d||!d.mapsH)return;
+  document.querySelectorAll('iframe.maps').forEach(f=>{if(f.contentWindow===e.source&&Math.abs(f.offsetHeight-d.mapsH-4)>2)f.style.height=(d.mapsH+4)+'px';});});
+</script></body></html>

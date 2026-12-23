@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N115 — Отсечной клапан вентиляции бака</title><link rel="stylesheet" href="wiki.css"></head><body>
+<header class="site-head"><div class="wrap"><a class="name" href="index.html">Блоки MAC-14 и MAC-12D</a>
+<small>Audi MC и 1B: как работает программа блока управления KA-Jetronic</small></div></header>
+<div class="wrap layout" id="layout">
+<aside><button class="toggle" id="tog" title="свернуть / развернуть меню" aria-label="меню">☰ меню</button>
+<nav class="nav"><div class="grp">Начало</div><a href="index.html">Об этом сайте</a><div class="grp">Исполнительные устройства</div><a href="n.html">N — Катушка зажигания</a><a href="n7.html">N7 — Тактовый клапан смеси</a><a href="n17.html">N17 — Пусковая форсунка</a><a href="n65.html">N65 — Клапан отсечки топлива</a><a href="n70.html">N70 — Коммутатор зажигания</a><a href="n75.html">N75 — Клапан регулирования наддува</a><a href="n80.html">N80 — Клапан продувки адсорбера</a><a href="n115.html" class="on">N115 — Отсечной клапан вентиляции бака</a><div class="grp">Датчики и выключатели</div><a href="f.html">F — Выключатель стоп-сигналов</a><a href="f60.html">F60 — Концевик холостого хода</a><a href="f76.html">F76 — Термовыключатель перегрева ОЖ</a><a href="f81.html">F81 — Концевик полной нагрузки</a><a href="g4.html">G4 — Датчик опорной метки</a><a href="g28.html">G28 — Датчик оборотов</a><a href="g39.html">G39 — Лямбда-зонд</a><a href="g40.html">G40 — Датчик Холла в распределителе</a><a href="g42.html">G42 — Датчик температуры воздуха</a><a href="g61-g66.html">G61, G66 — Датчики детонации</a><a href="g62.html">G62 — Датчик температуры ОЖ</a><a href="g71.html">G71 — Датчик давления во впуске</a><div class="grp">Блоки, реле, лампа</div><a href="j17.html">J17 — Реле бензонасоса</a><a href="j128.html">J128 — Блок индикации с бортовым компьютером</a><a href="j142.html">J142 — Блок стабилизации холостого хода</a><a href="k66.html">K66 — Контрольная лампа VEZ</a><div class="grp">Функции</div><a href="karta-zazhiganiya.html">Карта зажигания</a><a href="regulirovanie-detonatsii.html">Регулирование детонации</a><a href="dls.html">DLS — Стабилизация холостого хода углом</a><a href="smyagchenie-ryvka.html">Смягчение рывка</a><a href="nakoplenie-katushki.html">Накопление катушки</a><a href="zaschity.html">Защиты</a><a href="lyambda-regulirovanie.html">Лямбда-регулирование</a><a href="pamyat-oshibok-i-kody.html">Память ошибок и коды</a><a href="blink-kody-i-test-ispolniteley.html">Блинк-коды и тест исполнителей</a><a href="diagnostika-po-k-linii.html">Диагностика по K-линии</a><a href="sinhronizatsiya-i-oboroty.html">Синхронизация и обороты</a><a href="tik-i-zadachi.html">Тик и задачи</a><a href="kodirovka-at-hs-i-cal-bund.html">Кодировка AT/HS и CAL/BUND</a><a href="sbros-i-kontrolnaya-summa.html">Сброс и контрольная сумма</a><div class="grp">Карты и программа</div><a href="maps.html">Карты и графики</a><a href="editor.html">Редактор прошивки</a><a href="prog-mac14.html">Листинг MAC-14</a><a href="prog-mac12d.html">Листинг MAC-12D</a><a href="files.html">Файлы</a></nav></aside>
+<main><h1>N115. Magnetventil II für Aktivkohlebehälteranlage. Отсечной клапан вентиляции бака</h1><div class="toc"><b>Содержание</b><ol><li><a href="#s-naznachenie">Назначение</a></li><li><a href="#s-rezhimy">Режимы</a></li><li><a href="#s-programma">Программа</a></li></ol></div><h3 id="s-naznachenie">Назначение</h3>
+<p>Второй клапан системы вентиляции бака открывает парам путь прямо из бака. Блок включает его только на оборотах и под нагрузкой, как и описано в SSP.</p>
+<h3 id="s-rezhimy">Режимы</h3>
+<h4>После пуска</h4>
+<p>Первые 5 секунд после синхронизации блок держит клапан выключенным.</p>
+<h4>Включён</h4>
+<p>Блок открывает клапан, если выполнено одно из двух условий:</p>
+<ul><li>давление во впуске выше ≈ 0,80 бар абс., то есть разрежение небольшое или идёт наддув;</li><li>обороты выше порога.</li></ul>
+<p>Порог по оборотам зависит от температуры воздуха, которую блок запомнил на холостом ходу. В холодном воздухе блок включает клапан выше ≈ 1320 об/мин и выключает ниже ≈ 1210 об/мин, в тёплом — выше ≈ 1570 и ниже ≈ 1470 об/мин.</p>
+<h4>Выключен</h4>
+<p>На холостом ходу, пока дроссель закрыт, блок всегда держит клапан выключенным.</p>
+<p>Блок выключает клапан и тогда, когда давление и обороты опускаются ниже порогов.</p>
+<h3 id="s-karty">Карты и графики</h3><iframe class="maps" scrolling="no" loading="lazy" src="maps.html?embed#n115" title="n115"></iframe><h3 id="s-programma">Программа</h3>
+<div class="code"><pre><span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAD4">EAD4</a></span>  <span class="by">A6 18</span>      <span class="in">LDAA  $18,X          </span><span class="cm">; обороты</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAD6">EAD6</a></span>  <span class="by">CE C8 40</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC840">$C840</a>         </span><span class="cm">; пороги механики C840/C841</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAD9">EAD9</a></span>  <span class="by">7B 04 17</span>   <span class="in">TIM   #$04,PORT6     </span><span class="cm">; кодировка: PORT6.2 = 1 — HS</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEADC">EADC</a></span>  <span class="by">26 03</span>      <span class="in">BNE   <a href="prog-mac14.html#loc_EAE1">loc_EAE1</a>       </span><span class="cm">; HS? да — оставить</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEADE">EADE</a></span>  <span class="by">CE C8 42</span>   <span class="in">LDX   #<a href="prog-mac14.html#aC840">$C842</a>         </span><span class="cm">; AT: C842/C843</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAE1">loc_EAE1</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAE1">EAE1</a></span>  <span class="by">F6 82 06</span>   <span class="in">LDAB  $8206          </span><span class="cm">; снимок G42</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAE4">EAE4</a></span>  <span class="by">C1 80</span>      <span class="in">CMPB  #$80           </span><span class="cm">; 128 и выше (холодно)?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAE6">EAE6</a></span>  <span class="by">24 01</span>      <span class="in">BCC   <a href="prog-mac14.html#loc_EAE9">loc_EAE9</a>       </span><span class="cm">; да — порог 48</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAE8">EAE8</a></span>  <span class="by">08</span>         <span class="in">INX                  </span><span class="cm">; нет — порог 58</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAE9">loc_EAE9</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAE9">EAE9</a></span>  <span class="by">A0 00</span>      <span class="in">SUBA  $00,X          </span><span class="cm">; обороты - порог</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAEB">EAEB</a></span>  <span class="by">25 08</span>      <span class="in">BCS   <a href="prog-mac14.html#loc_EAF5">loc_EAF5</a>       </span><span class="cm">; ниже порога? да — выключить</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAED">EAED</a></span>  <span class="by">81 04</span>      <span class="in">CMPA  #$04           </span><span class="cm">; выше меньше чем на 4?</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAEF">EAEF</a></span>  <span class="by">25 0B</span>      <span class="in">BCS   <a href="prog-mac14.html#loc_EAFC">loc_EAFC</a>       </span><span class="cm">; да — состояние не менять</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAF1">loc_EAF1</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAF1">EAF1</a></span>  <span class="by">C6 04</span>      <span class="in">LDAB  #$04           </span><span class="cm">; бит 2 = 1: N115 включён</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAF3">EAF3</a></span>  <span class="by">20 02</span>      <span class="in">BRA   <a href="prog-mac14.html#loc_EAF7">loc_EAF7</a>       </span><span class="cm">; записать</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAF5">loc_EAF5</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAF5">EAF5</a></span>  <span class="by">C6 FB</span>      <span class="in">LDAB  #$FB           </span><span class="cm">; бит 2 = 0: N115 выключен</span></span>
+<span class="lb"><a href="prog-mac14.html#loc_EAF7">loc_EAF7</a>:</span><span class="cm"></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAF7">EAF7</a></span>  <span class="by">86 19</span>      <span class="in">LDAA  #$19           </span><span class="cm">; регистр $19 чипа</span></span>
+<span class="ln">  <span class="ad"><a href="prog-mac14.html#aEAF9">EAF9</a></span>  <span class="by">FD 01 00</span>   <span class="in">STD   $0100          </span><span class="cm">; записать выход</span></span></pre><a class="goto" href="prog-mac14.html#aEAD4">открыть это место в листинге →</a></div><div class="pn"><span><a href="n80.html">← N80 — Клапан продувки адсорбера</a></span><span><a href="f.html">F — Выключатель стоп-сигналов →</a></span></div></main></div>
+<script>
+const lay=document.getElementById('layout');
+if(matchMedia('(max-width:800px)').matches)lay.classList.add('collapsed');
+document.getElementById('tog').onclick=()=>lay.classList.toggle('collapsed');
+addEventListener('message',e=>{const d=e.data;if(!d||!d.mapsH)return;
+  document.querySelectorAll('iframe.maps').forEach(f=>{if(f.contentWindow===e.source&&Math.abs(f.offsetHeight-d.mapsH-4)>2)f.style.height=(d.mapsH+4)+'px';});});
+</script></body></html>

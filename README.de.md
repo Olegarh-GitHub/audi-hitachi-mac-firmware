@@ -41,8 +41,9 @@ python3 -I tools/lst6303.py src/MAC-14.BIN docs/asm/de/MAC-14.notes --lang=de > 
 
 ## Hinweise
 
-Vermutungen sind in den Kommentaren mit `[Vermutung]` gekennzeichnet, Unbekanntes mit `[?]`. Die Tick-Länge (≈ 10 ms)
-und der Drehzahlmaßstab (≈ 22 U/min pro Einheit) sind aus dem Code abgeleitet und nicht am Fahrzeug gemessen.
+Vermutungen sind in den Kommentaren mit `[Vermutung]` gekennzeichnet, Unbekanntes mit `[?]`. Der Tick des MAC-14 wurde am Fahrzeug
+gemessen und beträgt 10,0–10,4 ms. Der Drehzahlmaßstab (≈ 25,3 U/min pro Einheit, beim MAC-12D ≈ 25,5) wurde am Fahrzeug
+durch Messung der Schwellen des Ventils N115 bestätigt.
 Auch die Einheit der Zündkennfelder (1° pro Einheit) ist aus dem Code abgeleitet. Dass ein größerer Wert einen späteren
 Zündzeitpunkt bedeutet, folgt aus dem Code: die Klopfrücknahme wird zum Winkel addiert. Mit der Stroboskoplampe ist das nicht geprüft. Der Typ des externen Bausteins an $0100/$0101 ist unbekannt.
 

@@ -41,8 +41,9 @@ python3 -I tools/lst6303.py src/MAC-14.BIN docs/asm/en/MAC-14.notes --lang=en > 
 
 ## Caveats
 
-Assumptions in the comments are marked `[assumed]`, unknowns `[?]`. The tick length (≈ 10 ms) and the
-rpm scale (≈ 22 rpm per unit) are derived from the code and have not been measured on a car. The ignition map
+Assumptions in the comments are marked `[assumed]`, unknowns `[?]`. The MAC-14 tick was measured on a car
+and is 10.0–10.4 ms. The rpm scale (≈ 25.3 rpm per unit, ≈ 25.5 on the MAC-12D) was confirmed on a car by
+measuring the N115 valve thresholds. The ignition map
 unit (1° per unit) is also derived from the code. That a larger value means a later spark follows from the code: the
 knock retard is added to the angle. Not checked with a timing light. The type of the external chip at $0100/$0101 is not identified.
 

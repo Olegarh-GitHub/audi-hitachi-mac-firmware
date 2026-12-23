@@ -11,7 +11,7 @@ Firmware-Dumps der Steuergeräte Hitachi MAC-14 und MAC-12D und ihre kommentiert
 
 Beide Steuergeräte verwenden den Prozessor HD63B03XP.
 
-## Herkunft der Dumps
+## Original-EPROMs
 
 Beide EPROMs sind original aus den Steuergeräten und wurden mit einem XGecu T48 in Xgpro ausgelesen.
 
@@ -55,8 +55,6 @@ Ungeprüfte Umrechnungen sind in den Listings mit `[Vermutung]` gekennzeichnet, 
 | Temperaturen | °C | Geschätzte Sensorkennlinie; Ersatzwerte bei Unterbrechung stimmen mit dem SSP überein |
 
 G28-Frequenz = U/min × 135 / 60.
-
-Der Typ des externen Bausteins an $0100/$0101 ist unbekannt.
 
 ### Messung des Drehzahlmaßstabs über N115
 

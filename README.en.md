@@ -11,7 +11,7 @@ Firmware dumps of the Hitachi MAC-14 and MAC-12D engine control units and their 
 
 Both units use the HD63B03XP processor.
 
-## Where the dumps come from
+## Original EPROMs
 
 Both EPROMs are original, taken from the units, and were read with an XGecu T48 programmer in Xgpro.
 
@@ -55,8 +55,6 @@ Unverified conversions are marked `[assumed]` in the listings, unknowns `[?]`.
 | Temperatures | °C | Estimated sensor scale; open-circuit defaults match the SSP |
 
 G28 frequency = rpm × 135 / 60.
-
-The type of the external chip at $0100/$0101 is not identified.
 
 ### Measuring the rpm scale with N115
 

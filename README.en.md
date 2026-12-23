@@ -39,13 +39,37 @@ python3 -I tools/lst6303.py src/MAC-14.BIN docs/asm/en/MAC-14.notes --lang=en > 
 
 `--cov` prints how much of the code is annotated, `--todo` lists the parts that are not.
 
-## Caveats
+## Units
 
-Assumptions in the comments are marked `[assumed]`, unknowns `[?]`. The MAC-14 tick was measured on a car
-and is 10.0–10.4 ms. The rpm scale (≈ 25.3 rpm per unit, ≈ 25.5 on the MAC-12D) was confirmed on a car by
-measuring the N115 valve thresholds. The ignition map
-unit (1° per unit) is also derived from the code. That a larger value means a later spark follows from the code: the
-knock retard is added to the angle. Not checked with a timing light. The type of the external chip at $0100/$0101 is not identified.
+Unverified conversions are marked `[assumed]` in the listings, unknowns `[?]`.
+
+| Quantity | Value | How it was established |
+|---|---|---|
+| E clock | MAC-14 1.500 MHz, MAC-12D 1.000 MHz | Measured at CPU pin 64 |
+| Tick | 10.0–10.4 ms | Measured at pin 32: 48–50 Hz square wave, 50 % duty |
+| Engine speed, MAC-14 | 1 unit ≈ 25.3 rpm | 8.783 ms counting window, 270 G28 half-teeth per revolution. Confirmed by the N115 measurement below |
+| Engine speed, MAC-12D | 1 unit ≈ 25.5 rpm | Same window, count × 254/256 in code |
+| Intake pressure | 128 units = 1.00 bar abs. | Code and boost gauge |
+| N7 PWM, MAC-14 | 70.1 Hz | Code and 70–71 Hz measurement |
+| Ignition angle | 1° crank per unit, larger is later | Code, not checked with a timing light |
+| Temperatures | °C | Estimated sensor scale; open-circuit defaults match the SSP |
+
+G28 frequency = rpm × 135 / 60.
+
+The type of the external chip at $0100/$0101 is not identified.
+
+### Measuring the rpm scale with N115
+
+The MAC-14 switches on the N115 valve when engine speed reaches a threshold stored in the
+program in rpm units. Measuring the G28 frequency at that moment gives rpm per unit.
+
+A test lamp was connected between J88 pins 33 (permanent positive) and 23 (ECU output to N115),
+and an oscilloscope to pin 11 (G28 signal). With the engine warm, speed was raised slowly until
+the lamp lit, and the G28 frequency was recorded at that moment.
+
+Two attempts gave 2890 and 2990 Hz, ≈ 2940 Hz on average, which is ≈ 1307 rpm. In the code the
+switch-on threshold with cold intake air is 52 units; at 25.3 rpm per unit that is ≈ 1316 rpm,
+or ≈ 2960 Hz.
 
 The English and German comments are translated from the Russian originals; the Russian files are the reference.
 

@@ -39,13 +39,37 @@ python3 -I tools/lst6303.py src/MAC-14.BIN docs/asm/de/MAC-14.notes --lang=de > 
 
 `--cov` zeigt, wie viel des Codes kommentiert ist, `--todo` listet die nicht kommentierten Abschnitte.
 
-## Hinweise
+## Maßeinheiten
 
-Vermutungen sind in den Kommentaren mit `[Vermutung]` gekennzeichnet, Unbekanntes mit `[?]`. Der Tick des MAC-14 wurde am Fahrzeug
-gemessen und beträgt 10,0–10,4 ms. Der Drehzahlmaßstab (≈ 25,3 U/min pro Einheit, beim MAC-12D ≈ 25,5) wurde am Fahrzeug
-durch Messung der Schwellen des Ventils N115 bestätigt.
-Auch die Einheit der Zündkennfelder (1° pro Einheit) ist aus dem Code abgeleitet. Dass ein größerer Wert einen späteren
-Zündzeitpunkt bedeutet, folgt aus dem Code: die Klopfrücknahme wird zum Winkel addiert. Mit der Stroboskoplampe ist das nicht geprüft. Der Typ des externen Bausteins an $0100/$0101 ist unbekannt.
+Ungeprüfte Umrechnungen sind in den Listings mit `[Vermutung]` gekennzeichnet, Unbekanntes mit `[?]`.
+
+| Größe | Wert | Wie ermittelt |
+|---|---|---|
+| Takt E | MAC-14 1,500 MHz, MAC-12D 1,000 MHz | Gemessen an Pin 64 des Prozessors |
+| Tick | 10,0–10,4 ms | Gemessen an Pin 32: Rechteck 48–50 Hz, Tastverhältnis 50 % |
+| Drehzahl, MAC-14 | 1 Einheit ≈ 25,3 U/min | Zählfenster 8,783 ms, 270 G28-Halbzähne pro Umdrehung. Durch die Messung an N115 bestätigt, siehe unten |
+| Drehzahl, MAC-12D | 1 Einheit ≈ 25,5 U/min | Gleiches Fenster, Zählwert × 254/256 im Code |
+| Saugrohrdruck | 128 Einheiten = 1,00 bar abs. | Code und Ladedruckanzeige |
+| PWM N7, MAC-14 | 70,1 Hz | Code und Messung 70–71 Hz |
+| Zündwinkel | 1° KW pro Einheit, größer ist später | Code, nicht mit Stroboskop geprüft |
+| Temperaturen | °C | Geschätzte Sensorkennlinie; Ersatzwerte bei Unterbrechung stimmen mit dem SSP überein |
+
+G28-Frequenz = U/min × 135 / 60.
+
+Der Typ des externen Bausteins an $0100/$0101 ist unbekannt.
+
+### Messung des Drehzahlmaßstabs über N115
+
+Das MAC-14 schaltet das Ventil N115 ein, wenn die Drehzahl eine im Programm in Drehzahleinheiten
+abgelegte Schwelle erreicht. Die G28-Frequenz in diesem Moment ergibt U/min pro Einheit.
+
+Eine Prüflampe lag zwischen J88-Pin 33 (Dauerplus) und Pin 23 (Ausgang zu N115), das Oszilloskop
+an Pin 11 (G28-Signal). Bei warmem Motor wurde die Drehzahl langsam erhöht, bis die Lampe aufleuchtete,
+und in diesem Moment die G28-Frequenz notiert.
+
+Zwei Versuche ergaben 2890 und 2990 Hz, im Mittel ≈ 2940 Hz, also ≈ 1307 U/min. Im Code liegt die
+Einschaltschwelle bei kalter Ansaugluft bei 52 Einheiten; bei 25,3 U/min pro Einheit sind das
+≈ 1316 U/min bzw. ≈ 2960 Hz.
 
 Die englischen und deutschen Kommentare sind aus dem russischen Original übersetzt; maßgeblich sind die russischen Dateien.
 

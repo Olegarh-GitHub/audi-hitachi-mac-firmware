@@ -281,12 +281,12 @@ var IgnMap = class {
     __publicField(this, "cells", []);
     __publicField(this, "shown", -1);
   }
-  /** Угол в ячейке: 60 − значение (допущение о положении события цилиндра, как в табло). */
+  /** Угол в ячейке: 62 − значение, метка G4 стоит за 62° до ВМТ (SSP), как в табло. */
   build(rom, base) {
     const p = Array.from(rom.subarray(P_AXIS, P_AXIS + 16)), n = Array.from(rom.subarray(N_AXIS, N_AXIS + 16));
     let vmin = 99, vmax = -99;
     for (let i = 0; i < 256; i++) {
-      const a = 60 - rom[base + i];
+      const a = 62 - rom[base + i];
       vmin = Math.min(vmin, a);
       vmax = Math.max(vmax, a);
     }
@@ -294,7 +294,7 @@ var IgnMap = class {
     for (let r = 0; r < 16; r++) {
       h += `<tr><th>${(p[r] / 128).toFixed(2).replace(".", ",")}</th>`;
       for (let col = 0; col < 16; col++) {
-        const a = 60 - rom[base + r * 16 + col];
+        const a = 62 - rom[base + r * 16 + col];
         const t = vmax > vmin ? (a - vmin) / (vmax - vmin) : 0;
         h += `<td style="background:hsl(${120 - 120 * t} 55% 30%)">${a}</td>`;
       }
@@ -321,7 +321,7 @@ var IgnMap = class {
       td.className = rr === near[0] && cc === near[1] ? "hit" : (rr === r || rr === r + 1) && (cc === c || cc === c + 1) ? "near" : "";
     });
     const name = map === 1 ? "\u043A\u0430\u0440\u0442\u0430 1 \u2014 \u043F\u0440\u043E\u0433\u0440\u0435\u0442\u044B\u0439 \u043C\u043E\u0442\u043E\u0440" : knockMap ? "\u043A\u0430\u0440\u0442\u0430 2 \u2014 \u0431\u043B\u043E\u043A \u043F\u0435\u0440\u0435\u0448\u0451\u043B \u043D\u0430 \u043D\u0435\u0451 \u0438\u0437-\u0437\u0430 \u0447\u0430\u0441\u0442\u043E\u0439 \u0434\u0435\u0442\u043E\u043D\u0430\u0446\u0438\u0438" : "\u043A\u0430\u0440\u0442\u0430 2 \u2014 \u043C\u043E\u0442\u043E\u0440 \u0435\u0449\u0451 \u043D\u0435 \u043F\u0440\u043E\u0433\u0440\u0435\u0442";
-    this.info.innerHTML = `\u0420\u0430\u0431\u043E\u0442\u0430\u0435\u0442 <b>${name}</b>. \u0414\u0430\u0432\u043B\u0435\u043D\u0438\u0435 ${(pr / 128).toFixed(2).replace(".", ",")} \u0431\u0430\u0440, \u043E\u0431\u043E\u0440\u043E\u0442\u044B \u2248 ${Math.round(rpmU * RPM_UNIT)} \u043E\u0431/\u043C\u0438\u043D. \u041F\u043E \u043A\u0430\u0440\u0442\u0435 ${(60 - interp).toFixed(1).replace(".", ",")}\xB0, \u0431\u043B\u043E\u043A \u0432\u044B\u0441\u0442\u0430\u0432\u0438\u043B ${synced ? applied + "\xB0" : "\u2014 (\u043D\u0435\u0442 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u0438)"} \u0441 \u043F\u043E\u043F\u0440\u0430\u0432\u043A\u0430\u043C\u0438.`;
+    this.info.innerHTML = `\u0420\u0430\u0431\u043E\u0442\u0430\u0435\u0442 <b>${name}</b>. \u0414\u0430\u0432\u043B\u0435\u043D\u0438\u0435 ${(pr / 128).toFixed(2).replace(".", ",")} \u0431\u0430\u0440, \u043E\u0431\u043E\u0440\u043E\u0442\u044B \u2248 ${Math.round(rpmU * RPM_UNIT)} \u043E\u0431/\u043C\u0438\u043D. \u041F\u043E \u043A\u0430\u0440\u0442\u0435 ${(62 - interp).toFixed(1).replace(".", ",")}\xB0, \u0431\u043B\u043E\u043A \u0432\u044B\u0441\u0442\u0430\u0432\u0438\u043B ${synced ? applied + "\xB0" : "\u2014 (\u043D\u0435\u0442 \u0441\u0438\u043D\u0445\u0440\u043E\u043D\u0438\u0437\u0430\u0446\u0438\u0438)"} \u0441 \u043F\u043E\u043F\u0440\u0430\u0432\u043A\u0430\u043C\u0438.`;
   }
   reset() {
     this.shown = -1;

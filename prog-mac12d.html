@@ -1527,7 +1527,7 @@
 <span class="ln" id="aEC59">  <span class="ad">EC59</span>  <span class="by">20 02</span>      <span class="in">BRA   <a href="#loc_EC5D">loc_EC5D</a>       </span><span class="cm">; дальше</span></span>
 
 <span class="lb" id="loc_EC5B">loc_EC5B:</span><span class="cm"></span>
-<span class="ln" id="aEC5B">  <span class="ad">EC5B</span>  <span class="by">CA 02</span>      <span class="in">ORAB  #$02           </span><span class="cm">; бит 1: прогрет (≈70 °C)</span></span>
+<span class="ln" id="aEC5B">  <span class="ad">EC5B</span>  <span class="by">CA 02</span>      <span class="in">ORAB  #$02           </span><span class="cm">; бит 1: прогрет (≈ 70 °C)</span></span>
 
 <span class="lb" id="loc_EC5D">loc_EC5D:</span><span class="cm"></span>
 <span class="ln" id="aEC5D">  <span class="ad">EC5D</span>  <span class="by">D7 9C</span>      <span class="in">STAB  $9C            </span><span class="cm">; записать $9C</span></span>
@@ -2989,7 +2989,7 @@
 <span class="ln" id="aF46F">  <span class="ad">F46F</span>  <span class="by">97 08</span>      <span class="in">STAA  TCSR1          </span><span class="cm">; (то же)</span></span>
 <span class="ln" id="aF471">  <span class="ad">F471</span>  <span class="by">0E</span>         <span class="in">CLI                  </span><span class="cm">; разрешить прерывания</span></span>
 <span class="ln" id="aF472">  <span class="ad">F472</span>  <span class="by">96 5C</span>      <span class="in">LDAA  $5C            </span><span class="cm">; G62</span></span>
-<span class="ln" id="aF474">  <span class="ad">F474</span>  <span class="by">81 1E</span>      <span class="in">CMPA  #$1E           </span><span class="cm">; холоднее 30 (≈80 °C)?</span></span>
+<span class="ln" id="aF474">  <span class="ad">F474</span>  <span class="by">81 1E</span>      <span class="in">CMPA  #$1E           </span><span class="cm">; холоднее 30 (≈ 80 °C)?</span></span>
 <span class="ln" id="aF476">  <span class="ad">F476</span>  <span class="by">22 15</span>      <span class="in">BHI   <a href="#loc_F48D">loc_F48D</a>       </span><span class="cm">; да</span></span>
 <span class="ln" id="aF478">  <span class="ad">F478</span>  <span class="by">96 D8</span>      <span class="in">LDAA  $D8            </span><span class="cm">; счётчик</span></span>
 <span class="ln" id="aF47A">  <span class="ad">F47A</span>  <span class="by">4C</span>         <span class="in">INCA                 </span><span class="cm">; + 1</span></span>
@@ -3527,7 +3527,7 @@
 
 <span class="lb" id="loc_F780">loc_F780:</span><span class="cm"></span>
 <span class="ln" id="aF780">  <span class="ad">F780</span>  <span class="by">96 59</span>      <span class="in">LDAA  $59            </span><span class="cm">; обороты</span></span>
-<span class="ln" id="aF782">  <span class="ad">F782</span>  <span class="by">B1 E2 10</span>   <span class="in">CMPA  <a href="#aE210">$E210</a>          </span><span class="cm">; ниже 40 ед. (≈1020 об/мин)?</span></span>
+<span class="ln" id="aF782">  <span class="ad">F782</span>  <span class="by">B1 E2 10</span>   <span class="in">CMPA  <a href="#aE210">$E210</a>          </span><span class="cm">; ниже 40 ед. (≈ 1020 об/мин)?</span></span>
 <span class="ln" id="aF785">  <span class="ad">F785</span>  <span class="by">25 50</span>      <span class="in">BCS   <a href="#loc_F7D7">loc_F7D7</a>       </span><span class="cm">; да — проверку закрытия дросселя сбросить</span></span>
 <span class="ln" id="aF787">  <span class="ad">F787</span>  <span class="by">C5 01</span>      <span class="in">BITB  #$01           </span><span class="cm">; F60 замкнут?</span></span>
 <span class="ln" id="aF789">  <span class="ad">F789</span>  <span class="by">27 0E</span>      <span class="in">BEQ   <a href="#loc_F799">loc_F799</a>       </span><span class="cm">; нет — дальше</span></span>
@@ -3620,7 +3620,7 @@
 <span class="ln" id="aF816">  <span class="ad">F816</span>  <span class="by">85 10</span>      <span class="in">BITA  #$10           </span><span class="cm">; бит 4 — F81</span></span>
 <span class="ln" id="aF818">  <span class="ad">F818</span>  <span class="by">32</span>         <span class="in">PULA                 </span><span class="cm">; вернуть давление</span></span>
 <span class="ln" id="aF819">  <span class="ad">F819</span>  <span class="by">27 3C</span>      <span class="in">BEQ   <a href="#loc_F857">loc_F857</a>       </span><span class="cm">; F81 разомкнут? да — подозрений нет</span></span>
-<span class="ln" id="aF81B">  <span class="ad">F81B</span>  <span class="by">B1 E4 50</span>   <span class="in">CMPA  <a href="#aE448">$E450</a>          </span><span class="cm">; оба замкнуты; давление выше E450 = 141 (≈1,1 бар абс. [Пр])?</span></span>
+<span class="ln" id="aF81B">  <span class="ad">F81B</span>  <span class="by">B1 E4 50</span>   <span class="in">CMPA  <a href="#aE448">$E450</a>          </span><span class="cm">; оба замкнуты; давление выше E450 = 141 (≈ 1,1 бар абс. [Пр])?</span></span>
 <span class="ln" id="aF81E">  <span class="ad">F81E</span>  <span class="by">23 37</span>      <span class="in">BLS   <a href="#loc_F857">loc_F857</a>       </span><span class="cm">; нет — подозрений нет</span></span>
 <span class="ln" id="aF820">  <span class="ad">F820</span>  <span class="by">C5 10</span>      <span class="in">BITB  #$10           </span><span class="cm">; отсчёт уже идёт?</span></span>
 <span class="ln" id="aF822">  <span class="ad">F822</span>  <span class="by">27 37</span>      <span class="in">BEQ   <a href="#loc_F85B">loc_F85B</a>       </span><span class="cm">; отсчёт не идёт — начать</span></span>
@@ -3673,7 +3673,7 @@
 <span class="ln" id="aF862">  <span class="ad">F862</span>  <span class="by">7B 72 B8</span>   <span class="in">TIM   #$72,$B8       </span><span class="cm">; ошибки G71?</span></span>
 <span class="ln" id="aF865">  <span class="ad">F865</span>  <span class="by">26 1B</span>      <span class="in">BNE   <a href="#loc_F882">loc_F882</a>       </span><span class="cm">; да — бит 1 снять</span></span>
 <span class="ln" id="aF867">  <span class="ad">F867</span>  <span class="by">96 5A</span>      <span class="in">LDAA  $5A            </span><span class="cm">; давление</span></span>
-<span class="ln" id="aF869">  <span class="ad">F869</span>  <span class="by">B1 E4 55</span>   <span class="in">CMPA  <a href="#aE448">$E455</a>          </span><span class="cm">; не ниже E455 = 77 (≈0,6 бар абс. [Пр])?</span></span>
+<span class="ln" id="aF869">  <span class="ad">F869</span>  <span class="by">B1 E4 55</span>   <span class="in">CMPA  <a href="#aE448">$E455</a>          </span><span class="cm">; не ниже E455 = 77 (≈ 0,6 бар абс. [Пр])?</span></span>
 <span class="ln" id="aF86C">  <span class="ad">F86C</span>  <span class="by">24 16</span>      <span class="in">BCC   <a href="#loc_F884">loc_F884</a>       </span><span class="cm">; да — проверки F81 нет, счётчик = 0</span></span>
 <span class="ln" id="aF86E">  <span class="ad">F86E</span>  <span class="by">BD EB 7A</span>   <span class="in">JSR   <a href="#RD_INPUTS">RD_INPUTS</a>      </span><span class="cm">; дискретные входы</span></span>
 <span class="ln" id="aF871">  <span class="ad">F871</span>  <span class="by">85 10</span>      <span class="in">BITA  #$10           </span><span class="cm">; бит 4 — F81</span></span>
@@ -3849,7 +3849,7 @@
 <span class="ln" id="aF968">  <span class="ad">F968</span>  <span class="by">16</span>         <span class="in">TAB                  </span><span class="cm">; B = доля</span></span>
 <span class="ln" id="aF969">  <span class="ad">F969</span>  <span class="by">BD E6 0F</span>   <span class="in">JSR   <a href="#INTERP">INTERP</a>         </span><span class="cm">; задержка (вызовы задачи 3)</span></span>
 <span class="ln" id="aF96C">  <span class="ad">F96C</span>  <span class="by">D6 44</span>      <span class="in">LDAB  $44            </span><span class="cm">; атмосферное давление при включении</span></span>
-<span class="ln" id="aF96E">  <span class="ad">F96E</span>  <span class="by">F1 E4 D1</span>   <span class="in">CMPB  <a href="#aE4D0">$E4D1</a>          </span><span class="cm">; выше 122 (≈0,95 бар) [Пр]?</span></span>
+<span class="ln" id="aF96E">  <span class="ad">F96E</span>  <span class="by">F1 E4 D1</span>   <span class="in">CMPB  <a href="#aE4D0">$E4D1</a>          </span><span class="cm">; выше 122 (≈ 0,95 бар) [Пр]?</span></span>
 <span class="ln" id="aF971">  <span class="ad">F971</span>  <span class="by">22 01</span>      <span class="in">BHI   <a href="#loc_F974">loc_F974</a>       </span><span class="cm">; да — задержка по таблице</span></span>
 <span class="ln" id="aF973">  <span class="ad">F973</span>  <span class="by">4F</span>         <span class="in">CLRA                 </span><span class="cm">; иначе без задержки</span></span>
 
@@ -3910,7 +3910,7 @@
 <span class="ln" id="aF9BD">  <span class="ad">F9BD</span>  <span class="by">DF B3</span>      <span class="in">STX   $B3            </span><span class="cm">; записать время</span></span>
 
 <span class="lb" id="loc_F9BF">loc_F9BF:</span><span class="cm"></span>
-<span class="ln" id="aF9BF">  <span class="ad">F9BF</span>  <span class="by">F1 E3 87</span>   <span class="in">CMPB  <a href="#aE384">$E387</a>          </span><span class="cm">; обороты ниже E387 = 24 ед. (≈610 об/мин)?</span></span>
+<span class="ln" id="aF9BF">  <span class="ad">F9BF</span>  <span class="by">F1 E3 87</span>   <span class="in">CMPB  <a href="#aE384">$E387</a>          </span><span class="cm">; обороты ниже E387 = 24 ед. (≈ 610 об/мин)?</span></span>
 <span class="ln" id="aF9C2">  <span class="ad">F9C2</span>  <span class="by">25 02</span>      <span class="in">BCS   <a href="#loc_F9C6">loc_F9C6</a>       </span><span class="cm">; нет — бит 5 снять</span></span>
 <span class="ln" id="aF9C4">  <span class="ad">F9C4</span>  <span class="by">84 DF</span>      <span class="in">ANDA  #$DF           </span><span class="cm">; бит 5 = 0</span></span>
 
@@ -3973,7 +3973,7 @@
 <span class="ln" id="aFA17">  <span class="ad">FA17</span>  <span class="by">97 8B</span>      <span class="in">STAA  $8B            </span><span class="cm">; сохранить счётчик</span></span>
 
 <span class="lb" id="loc_FA19">loc_FA19:</span><span class="cm"></span>
-<span class="ln" id="aFA19">  <span class="ad">FA19</span>  <span class="by">B6 E4 48</span>   <span class="in">LDAA  <a href="#aE448">$E448</a>          </span><span class="cm">; порог давления E448 = 154 (≈1,2 бар абс. [Пр])</span></span>
+<span class="ln" id="aFA19">  <span class="ad">FA19</span>  <span class="by">B6 E4 48</span>   <span class="in">LDAA  <a href="#aE448">$E448</a>          </span><span class="cm">; порог давления E448 = 154 (≈ 1,2 бар абс. [Пр])</span></span>
 <span class="ln" id="aFA1C">  <span class="ad">FA1C</span>  <span class="by">91 5A</span>      <span class="in">CMPA  $5A            </span><span class="cm">; давление выше порога?</span></span>
 <span class="ln" id="aFA1E">  <span class="ad">FA1E</span>  <span class="by">24 02</span>      <span class="in">BCC   <a href="#loc_FA22">loc_FA22</a>       </span><span class="cm">; нет — бит 2 не ставить</span></span>
 <span class="ln" id="aFA20">  <span class="ad">FA20</span>  <span class="by">CA 04</span>      <span class="in">ORAB  #$04           </span><span class="cm">; бит 2: давление выше 154</span></span>
@@ -3985,7 +3985,7 @@
 <span class="ln" id="aFA28">  <span class="ad">FA28</span>  <span class="by">C4 FB</span>      <span class="in">ANDB  #$FB           </span><span class="cm">; да — бит 2 снять</span></span>
 
 <span class="lb" id="loc_FA2A">loc_FA2A:</span><span class="cm"></span>
-<span class="ln" id="aFA2A">  <span class="ad">FA2A</span>  <span class="by">B6 E4 4A</span>   <span class="in">LDAA  <a href="#aE448">$E44A</a>          </span><span class="cm">; порог оборотов E44A = 110 ед. (≈2800 об/мин)</span></span>
+<span class="ln" id="aFA2A">  <span class="ad">FA2A</span>  <span class="by">B6 E4 4A</span>   <span class="in">LDAA  <a href="#aE448">$E44A</a>          </span><span class="cm">; порог оборотов E44A = 110 ед. (≈ 2800 об/мин)</span></span>
 <span class="ln" id="aFA2D">  <span class="ad">FA2D</span>  <span class="by">91 59</span>      <span class="in">CMPA  $59            </span><span class="cm">; обороты выше порога?</span></span>
 <span class="ln" id="aFA2F">  <span class="ad">FA2F</span>  <span class="by">24 02</span>      <span class="in">BCC   <a href="#loc_FA33">loc_FA33</a>       </span><span class="cm">; нет — бит 1 не ставить</span></span>
 <span class="ln" id="aFA31">  <span class="ad">FA31</span>  <span class="by">CA 02</span>      <span class="in">ORAB  #$02           </span><span class="cm">; бит 1: обороты выше 110 ед.</span></span>
@@ -4681,7 +4681,7 @@
 <span class="ln" id="aFDD7">  <span class="ad">FDD7</span>  <span class="by">7B 80 C8</span>   <span class="in">TIM   #$80,$C8       </span><span class="cm">; выдача блинков идёт?</span></span>
 <span class="ln" id="aFDDA">  <span class="ad">FDDA</span>  <span class="by">26 4B</span>      <span class="in">BNE   <a href="#loc_FE27">loc_FE27</a>       </span><span class="cm">; да — лампа по автомату блинков</span></span>
 <span class="ln" id="aFDDC">  <span class="ad">FDDC</span>  <span class="by">96 59</span>      <span class="in">LDAA  $59            </span><span class="cm">; обороты</span></span>
-<span class="ln" id="aFDDE">  <span class="ad">FDDE</span>  <span class="by">F6 E4 54</span>   <span class="in">LDAB  <a href="#aE448">$E454</a>          </span><span class="cm">; порог E454 = 120 ед. (≈3060 об/мин)</span></span>
+<span class="ln" id="aFDDE">  <span class="ad">FDDE</span>  <span class="by">F6 E4 54</span>   <span class="in">LDAB  <a href="#aE448">$E454</a>          </span><span class="cm">; порог E454 = 120 ед. (≈ 3060 об/мин)</span></span>
 <span class="ln" id="aFDE1">  <span class="ad">FDE1</span>  <span class="by">11</span>         <span class="in">CBA                  </span><span class="cm">; обороты ниже?</span></span>
 <span class="ln" id="aFDE2">  <span class="ad">FDE2</span>  <span class="by">25 03</span>      <span class="in">BCS   <a href="#loc_FDE7">loc_FDE7</a>       </span><span class="cm">; да — бит 1 не ставить</span></span>
 <span class="ln" id="aFDE4">  <span class="ad">FDE4</span>  <span class="by">72 02 95</span>   <span class="in">OIM   #$02,$95       </span><span class="cm">; $95.1: обороты выше 120 ед.</span></span>

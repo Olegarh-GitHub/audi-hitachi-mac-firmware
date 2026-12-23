@@ -1612,6 +1612,14 @@
 <span class="ln" id="aD0B4">  <span class="ad">D0B4</span>  <span class="by">B7 01 00</span>   <span class="in">STAA  $0100          </span><span class="cm">; выбрать</span></span>
 <span class="ln" id="aD0B7">  <span class="ad">D0B7</span>  <span class="by">B6 01 01</span>   <span class="in">LDAA  $0101          </span><span class="cm">; результат</span></span>
 <span class="ln" id="aD0BA">  <span class="ad">D0BA</span>  <span class="by">B7 80 EC</span>   <span class="in">STAA  $80EC          </span><span class="cm">; $80EC — опора для замера детонации</span></span>
+
+<span class="cm hd">;------------------------------------------------------------------------------</span>
+<span class="cm hd">; СНИМОК G42 ПРИ ПЕРВОМ НАДДУВЕ. Пока флага $8051.6 нет, блок копирует G42 в $806C. Когда</span>
+<span class="cm hd">; давление впервые поднимается выше 141 (≈ 1,1 бар абс.), он ставит $8051.6, и снимок</span>
+<span class="cm hd">; больше не обновляется до следующего включения. Если воздух в этот момент теплее 165</span>
+<span class="cm hd">; (≈ −9 °C), блок ставит ещё $8066.4. Снимок и этот флаг читает только регулятор N75</span>
+<span class="cm hd">; (E789, E7E1, E7F1, E8F8): после морозного начала поездки наддув остаётся ниже.</span>
+<span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="ln" id="aD0BD">  <span class="ad">D0BD</span>  <span class="by">C5 40</span>      <span class="in">BITB  #$40           </span><span class="cm">; снимок уже был ($8051.6)?</span></span>
 <span class="ln" id="aD0BF">  <span class="ad">D0BF</span>  <span class="by">26 21</span>      <span class="in">BNE   <a href="#loc_D0E2">loc_D0E2</a>       </span><span class="cm">; да — выйти</span></span>
 <span class="ln" id="aD0C1">  <span class="ad">D0C1</span>  <span class="by">F6 80 20</span>   <span class="in">LDAB  $8020          </span><span class="cm">; G42</span></span>
@@ -1619,9 +1627,9 @@
 <span class="ln" id="aD0C7">  <span class="ad">D0C7</span>  <span class="by">B6 80 19</span>   <span class="in">LDAA  $8019          </span><span class="cm">; давление</span></span>
 <span class="ln" id="aD0CA">  <span class="ad">D0CA</span>  <span class="by">81 8D</span>      <span class="in">CMPA  #$8D           </span><span class="cm">; не выше 141?</span></span>
 <span class="ln" id="aD0CC">  <span class="ad">D0CC</span>  <span class="by">23 14</span>      <span class="in">BLS   <a href="#loc_D0E2">loc_D0E2</a>       </span><span class="cm">; да — выйти</span></span>
-<span class="ln" id="aD0CE">  <span class="ad">D0CE</span>  <span class="by">C1 A5</span>      <span class="in">CMPB  #$A5           </span><span class="cm">; G42 ниже 165 (тёплый воздух) [Пр]?</span></span>
+<span class="ln" id="aD0CE">  <span class="ad">D0CE</span>  <span class="by">C1 A5</span>      <span class="in">CMPB  #$A5           </span><span class="cm">; G42 ниже 165 (теплее ≈ −9 °C)?</span></span>
 <span class="ln" id="aD0D0">  <span class="ad">D0D0</span>  <span class="by">24 08</span>      <span class="in">BCC   <a href="#loc_D0DA">loc_D0DA</a>       </span><span class="cm">; нет</span></span>
-<span class="ln" id="aD0D2">  <span class="ad">D0D2</span>  <span class="by">86 10</span>      <span class="in">LDAA  #$10           </span><span class="cm">; $8066.4 [?]</span></span>
+<span class="ln" id="aD0D2">  <span class="ad">D0D2</span>  <span class="by">86 10</span>      <span class="in">LDAA  #$10           </span><span class="cm">; $8066.4: первый наддув в тёплом воздухе</span></span>
 <span class="ln" id="aD0D4">  <span class="ad">D0D4</span>  <span class="by">BA 80 66</span>   <span class="in">ORAA  $8066          </span><span class="cm">; поставить</span></span>
 <span class="ln" id="aD0D7">  <span class="ad">D0D7</span>  <span class="by">B7 80 66</span>   <span class="in">STAA  $8066          </span><span class="cm">; записать</span></span>
 
@@ -3782,7 +3790,7 @@
 <span class="cm hd">; Режимные биты $8050:</span>
 <span class="cm hd">;  5 — прогрет: G62 ниже C6DE = 39 (≈ 70 °C [Пр], по SSP с 70 °C работает детонация),</span>
 <span class="cm hd">;      снимается от 42;</span>
-<span class="cm hd">;  6 — нагрузка: давление выше C6DF = 90 (≈ 0,7 бар абс. [Пр]), снимается ниже 87;</span>
+<span class="cm hd">;  6 — нагрузка: давление выше C6DF = 90 (≈ 0,7 бар абс.), снимается ниже 87;</span>
 <span class="cm hd">;  4 — напряжение в норме: ставится при 95…149, снимается ниже 90 или от 155;</span>
 <span class="cm hd">;  7 — регулирование детонации включено: прогрет и нагрузка, не пуск,</span>
 <span class="cm hd">;      дроссель не закрыт, не идёт выдача блинков.</span>
@@ -4060,8 +4068,9 @@
 <span class="cm hd">; На холостом ходу блок берёт поправку угла $800F по высоте и температуре ОЖ из</span>
 <span class="cm hd">; таблицы C2D0 4×4 (строка — высота 0…3, столбец — G62 по оси C2CC = 197 189 180 158).</span>
 <span class="cm hd">; Значения лежат в пределах 0…8, бо́льшие стоят на холоде и у моря.</span>
-<span class="cm hd">; Ед. угла [Пр]: значение v даёт $8022 = (v + 40) × 0,75 - 30 полузубьев</span>
-<span class="cm hd">; (1 полузуб = 1,333°), то есть 1 ед. ≈ 1°. Чем больше v, тем позже искра.</span>
+<span class="cm hd">; Ед. угла: значение v даёт $8022 = (v + 40) × 0,75 - 30 полузубьев</span>
+<span class="cm hd">; (1 полузуб = 1,333°), то есть 1 ед. = 1°. Отсчёт идёт от метки G4 за 62° до ВМТ,</span>
+<span class="cm hd">; поэтому угол до ВМТ = 62 − v, и чем больше v, тем позже искра.</span>
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="lb" id="loc_DECD">loc_DECD:</span><span class="cm"></span>
 <span class="ln" id="aDECD">  <span class="ad">DECD</span>  <span class="by">B6 80 04</span>   <span class="in">LDAA  $8004          </span><span class="cm">; атмосферное давление</span></span>
@@ -4511,8 +4520,8 @@
 <span class="cm hd">; (≈ 8…20 В [Пр]) даёт C920 = 90 70 55 46 40 32 27 19. Угол накопления равен</span>
 <span class="cm hd">; T × обороты / 69 полузубьев, и блок пишет $8024 = 108 - угол (начало накопления</span>
 <span class="cm hd">; от метки цилиндра), но не меньше 27. 108 полузубьев = 144°, это расстояние между</span>
-<span class="cm hd">; цилиндрами. По масштабу оборотов T ≈ 7 × время в мс [Пр], поэтому при 14 В</span>
-<span class="cm hd">; (T = 32) накопление длится ≈ 4,6 мс.</span>
+<span class="cm hd">; цилиндрами. При 25,3 об/мин на ед. T ≈ 7,9 × время в мс, поэтому при 14 В</span>
+<span class="cm hd">; (T = 32) накопление длится ≈ 4,1 мс.</span>
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="lb" id="loc_E179">loc_E179:</span><span class="cm"></span>
 <span class="ln" id="aE179">  <span class="ad">E179</span>  <span class="by">C6 FF</span>      <span class="in">LDAB  #$FF           </span><span class="cm">; 255</span></span>
@@ -5546,13 +5555,13 @@
 <span class="ln" id="aE786">  <span class="ad">E786</span>  <span class="by">62 20 66</span>   <span class="in">OIM   #$20,$66,X     </span><span class="cm">; $8066.5: мотор горячий</span></span>
 
 <span class="lb" id="loc_E789">loc_E789:</span><span class="cm"></span>
-<span class="ln" id="aE789">  <span class="ad">E789</span>  <span class="by">6B 10 66</span>   <span class="in">TIM   #$10,$66,X     </span><span class="cm">; $8066.4 (горячий воздух под наддувом)?</span></span>
+<span class="ln" id="aE789">  <span class="ad">E789</span>  <span class="by">6B 10 66</span>   <span class="in">TIM   #$10,$66,X     </span><span class="cm">; первый наддув был в тёплом воздухе ($8066.4)?</span></span>
 <span class="ln" id="aE78C">  <span class="ad">E78C</span>  <span class="by">27 03</span>      <span class="in">BEQ   <a href="#loc_E791">loc_E791</a>       </span><span class="cm">; нет</span></span>
-<span class="ln" id="aE78E">  <span class="ad">E78E</span>  <span class="by">61 DF 66</span>   <span class="in">AIM   #$DF,$66,X     </span><span class="cm">; снять $8066.5</span></span>
+<span class="ln" id="aE78E">  <span class="ad">E78E</span>  <span class="by">61 DF 66</span>   <span class="in">AIM   #$DF,$66,X     </span><span class="cm">; да — снять $8066.5: снижение по ОЖ, а не по времени</span></span>
 
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="cm hd">; N75 — РЕГУЛЯТОР НАДДУВА. Блок выдаёт скважность $8067 = 0–255 (0–100 %) программным</span>
-<span class="cm hd">; ШИМ в прерывании CMI на PORT2.6. Чем больше скважность, тем выше наддув [Пр].</span>
+<span class="cm hd">; ШИМ в прерывании CMI на PORT2.6. Чем больше скважность, тем выше наддув.</span>
 <span class="cm hd">; Регулятор работает, только если выполнено всё сразу:</span>
 <span class="cm hd">;  полный газ (F81 замкнут и исправен);</span>
 <span class="cm hd">;  нет долгой детонации ($807A.5);</span>
@@ -5562,7 +5571,7 @@
 <span class="cm hd">; Иначе блок ставит N75 = 0 и заранее выставляет интегратор по карте предуправления C700</span>
 <span class="cm hd">; (4×4: давление C6F8, обороты C6FC).</span>
 <span class="cm hd">; ЦЕЛЬ наддува блок берёт из таблицы C718 по оборотам (ось C710 = 80 119 160 200 213 223</span>
-<span class="cm hd">; 240 255): 174 178 176 177 179 179 178 176 (≈ 1,36–1,40 бар абс. [Пр масштаб 128 = 1 бар]).</span>
+<span class="cm hd">; 240 255): 174 178 176 177 179 179 178 176 (≈ 1,36–1,40 бар абс.).</span>
 <span class="cm hd">; Регулятор складывает интегратор $8069 (16 бит), быструю часть по ошибке и поправку</span>
 <span class="cm hd">; по скорости изменения давления ($806B).</span>
 <span class="cm hd">;------------------------------------------------------------------------------</span>
@@ -5592,7 +5601,7 @@
 <span class="ln" id="aE7C0">  <span class="ad">E7C0</span>  <span class="by">B6 80 20</span>   <span class="in">LDAA  $8020          </span><span class="cm">; G42</span></span>
 <span class="ln" id="aE7C3">  <span class="ad">E7C3</span>  <span class="by">81 A5</span>      <span class="in">CMPA  #$A5           </span><span class="cm">; 165 и выше (холодный воздух)?</span></span>
 <span class="ln" id="aE7C5">  <span class="ad">E7C5</span>  <span class="by">24 04</span>      <span class="in">BCC   <a href="#loc_E7CB">loc_E7CB</a>       </span><span class="cm">; да</span></span>
-<span class="ln" id="aE7C7">  <span class="ad">E7C7</span>  <span class="by">4F</span>         <span class="in">CLRA                 </span><span class="cm">; тёплый воздух: снимок $806C = 0</span></span>
+<span class="ln" id="aE7C7">  <span class="ad">E7C7</span>  <span class="by">4F</span>         <span class="in">CLRA                 </span><span class="cm">; теплее ≈ −9 °C: забыть снимок, $806C = 0</span></span>
 <span class="ln" id="aE7C8">  <span class="ad">E7C8</span>  <span class="by">B7 80 6C</span>   <span class="in">STAA  $806C          </span><span class="cm">; записать</span></span>
 
 <span class="lb" id="loc_E7CB">loc_E7CB:</span><span class="cm"></span>
@@ -5604,7 +5613,7 @@
 <span class="ln" id="aE7D8">  <span class="ad">E7D8</span>  <span class="by">BD E9 F2</span>   <span class="in">JSR   <a href="#COL4_RPM">COL4_RPM</a>       </span><span class="cm">; ячейка</span></span>
 <span class="ln" id="aE7DB">  <span class="ad">E7DB</span>  <span class="by">CE C7 00</span>   <span class="in">LDX   #<a href="#aC700">$C700</a>         </span><span class="cm">; карта предуправления C700</span></span>
 <span class="ln" id="aE7DE">  <span class="ad">E7DE</span>  <span class="by">BD EA 0A</span>   <span class="in">JSR   <a href="#MAP4X4">MAP4X4</a>         </span><span class="cm">; начальное значение интегратора</span></span>
-<span class="ln" id="aE7E1">  <span class="ad">E7E1</span>  <span class="by">C6 10</span>      <span class="in">LDAB  #$10           </span><span class="cm">; горячий воздух под наддувом ($8066.4)?</span></span>
+<span class="ln" id="aE7E1">  <span class="ad">E7E1</span>  <span class="by">C6 10</span>      <span class="in">LDAB  #$10           </span><span class="cm">; первый наддув был в тёплом воздухе ($8066.4)?</span></span>
 <span class="ln" id="aE7E3">  <span class="ad">E7E3</span>  <span class="by">F5 80 66</span>   <span class="in">BITB  $8066          </span><span class="cm">; проверить</span></span>
 <span class="ln" id="aE7E6">  <span class="ad">E7E6</span>  <span class="by">26 15</span>      <span class="in">BNE   <a href="#loc_E7FD">loc_E7FD</a>       </span><span class="cm">; да — по карте</span></span>
 <span class="ln" id="aE7E8">  <span class="ad">E7E8</span>  <span class="by">F6 80 B1</span>   <span class="in">LDAB  $80B1          </span><span class="cm">; время горячего мотора</span></span>
@@ -5614,9 +5623,9 @@
 
 <span class="lb" id="loc_E7F1">loc_E7F1:</span><span class="cm"></span>
 <span class="ln" id="aE7F1">  <span class="ad">E7F1</span>  <span class="by">F6 80 6C</span>   <span class="in">LDAB  $806C          </span><span class="cm">; снимок G42</span></span>
-<span class="ln" id="aE7F4">  <span class="ad">E7F4</span>  <span class="by">C1 92</span>      <span class="in">CMPB  #$92           </span><span class="cm">; 146 и больше (холодно)?</span></span>
+<span class="ln" id="aE7F4">  <span class="ad">E7F4</span>  <span class="by">C1 92</span>      <span class="in">CMPB  #$92           </span><span class="cm">; 146 и больше (холоднее ≈ −2,5 °C)?</span></span>
 <span class="ln" id="aE7F6">  <span class="ad">E7F6</span>  <span class="by">24 05</span>      <span class="in">BCC   <a href="#loc_E7FD">loc_E7FD</a>       </span><span class="cm">; да — оставить</span></span>
-<span class="ln" id="aE7F8">  <span class="ad">E7F8</span>  <span class="by">80 33</span>      <span class="in">SUBA  #$33           </span><span class="cm">; - 51</span></span>
+<span class="ln" id="aE7F8">  <span class="ad">E7F8</span>  <span class="by">80 33</span>      <span class="in">SUBA  #$33           </span><span class="cm">; воздух тёплый: − 51, первый наддув мягче</span></span>
 <span class="ln" id="aE7FA">  <span class="ad">E7FA</span>  <span class="by">24 01</span>      <span class="in">BCC   <a href="#loc_E7FD">loc_E7FD</a>       </span><span class="cm">; не меньше нуля</span></span>
 <span class="ln" id="aE7FC">  <span class="ad">E7FC</span>  <span class="by">4F</span>         <span class="in">CLRA                 </span><span class="cm">; 0</span></span>
 
@@ -5760,10 +5769,12 @@
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="cm hd">; СНИЖЕНИЕ НАДДУВА по температурам. Блок вычитает из скважности две части.</span>
 <span class="cm hd">; Первая идёт по G42 (ось C758 = 185 175 165 137, значения C75C = 83 38 13 13): чем</span>
-<span class="cm hd">; холоднее, тем больше. Если снимок холодный, блок прибавляет к G42 (снимок $806C − 146).</span>
+<span class="cm hd">; холоднее, тем больше. Если снимок первого наддува холоднее 146 (≈ −2,5 °C), блок</span>
+<span class="cm hd">; прибавляет к G42 разницу $806C − 146 и считает воздух холоднее.</span>
 <span class="cm hd">; Вторая идёт по G62 (ось C760 = 216 … 21, значения C768 = 89 89 89 81 71 64 25 0):</span>
-<span class="cm hd">; на холодном моторе она больше. При $8066.5 (горячий мотор) блок берёт её по времени</span>
-<span class="cm hd">; горячего мотора (~$80B1, ось C770, значения C778 = 64 … 0). По SSP ниже +10 °C наддув</span>
+<span class="cm hd">; на холодном моторе она больше. При $8066.5 (мотор горячий, а первый наддув был в мороз</span>
+<span class="cm hd">; или его ещё не было) блок берёт её по времени горячего мотора: ось C770 по ~$80B1,</span>
+<span class="cm hd">; значения C778 = 64 … 0, до нуля за ≈ 240 с. По SSP ниже +10 °C наддув</span>
 <span class="cm hd">; снижается, а обрыв G42 (−20 °C) держит наддув низким.</span>
 <span class="cm hd">; Интегратор не опускается ниже снижения. Если остаток меньше 224/65 536, блок обнуляет его.</span>
 <span class="cm hd">; Пределы C7A9 = 0 … C7AA = 255.</span>
@@ -6050,7 +6061,7 @@
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="cm hd">; N115 — отсечной клапан паров из бака (рег. $19 бит 2 чипа).</span>
 <span class="cm hd">; Блок разрешает его через 50 вызовов (5 с) после синхронизации (C844).</span>
-<span class="cm hd">; Блок включает клапан, если давление выше 102 (96 + 6, ≈ 0,8 бар абс. [Пр])</span>
+<span class="cm hd">; Блок включает клапан, если давление выше 102 (96 + 6, ≈ 0,8 бар абс.)</span>
 <span class="cm hd">; или обороты выше порога + 4. Выключает, если мотор на холостом ходу</span>
 <span class="cm hd">; или если давление ниже 96 и обороты ниже порога.</span>
 <span class="cm hd">; Порог по оборотам (C840–C843) равен 48 ед. (≈ 1210 об/мин), если снимок G42 ≥ 128</span>
@@ -6400,7 +6411,7 @@
 <span class="ln" id="aECA0">  <span class="ad">ECA0</span>  <span class="by">85 10</span>      <span class="in">BITA  #$10           </span><span class="cm">; бит 4 — F81</span></span>
 <span class="ln" id="aECA2">  <span class="ad">ECA2</span>  <span class="by">32</span>         <span class="in">PULA                 </span><span class="cm">; вернуть давление</span></span>
 <span class="ln" id="aECA3">  <span class="ad">ECA3</span>  <span class="by">27 40</span>      <span class="in">BEQ   <a href="#loc_ECE5">loc_ECE5</a>       </span><span class="cm">; F81 разомкнут? да — подозрений нет</span></span>
-<span class="ln" id="aECA5">  <span class="ad">ECA5</span>  <span class="by">B1 C7 A1</span>   <span class="in">CMPA  <a href="#aC7A0">$C7A1</a>          </span><span class="cm">; оба замкнуты; давление выше C7A1 = 141 (≈ 1,1 бар абс. [Пр])?</span></span>
+<span class="ln" id="aECA5">  <span class="ad">ECA5</span>  <span class="by">B1 C7 A1</span>   <span class="in">CMPA  <a href="#aC7A0">$C7A1</a>          </span><span class="cm">; оба замкнуты; давление выше C7A1 = 141 (≈ 1,1 бар абс.)?</span></span>
 <span class="ln" id="aECA8">  <span class="ad">ECA8</span>  <span class="by">23 3B</span>      <span class="in">BLS   <a href="#loc_ECE5">loc_ECE5</a>       </span><span class="cm">; нет — подозрений нет</span></span>
 <span class="ln" id="aECAA">  <span class="ad">ECAA</span>  <span class="by">C5 10</span>      <span class="in">BITB  #$10           </span><span class="cm">; отсчёт уже идёт?</span></span>
 <span class="ln" id="aECAC">  <span class="ad">ECAC</span>  <span class="by">27 3B</span>      <span class="in">BEQ   <a href="#loc_ECE9">loc_ECE9</a>       </span><span class="cm">; нет — начать отсчёт</span></span>
@@ -6454,7 +6465,7 @@
 <span class="ln" id="aECF4">  <span class="ad">ECF4</span>  <span class="by">B5 80 91</span>   <span class="in">BITA  $8091          </span><span class="cm">; есть?</span></span>
 <span class="ln" id="aECF7">  <span class="ad">ECF7</span>  <span class="by">26 1E</span>      <span class="in">BNE   <a href="#loc_ED17">loc_ED17</a>       </span><span class="cm">; да — бит 1 снять</span></span>
 <span class="ln" id="aECF9">  <span class="ad">ECF9</span>  <span class="by">B6 80 19</span>   <span class="in">LDAA  $8019          </span><span class="cm">; давление</span></span>
-<span class="ln" id="aECFC">  <span class="ad">ECFC</span>  <span class="by">B1 C7 A6</span>   <span class="in">CMPA  <a href="#aC7A0">$C7A6</a>          </span><span class="cm">; не ниже C7A6 = 77 (≈ 0,6 бар абс. [Пр])?</span></span>
+<span class="ln" id="aECFC">  <span class="ad">ECFC</span>  <span class="by">B1 C7 A6</span>   <span class="in">CMPA  <a href="#aC7A0">$C7A6</a>          </span><span class="cm">; не ниже C7A6 = 77 (≈ 0,6 бар абс.)?</span></span>
 <span class="ln" id="aECFF">  <span class="ad">ECFF</span>  <span class="by">24 18</span>      <span class="in">BCC   <a href="#loc_ED19">loc_ED19</a>       </span><span class="cm">; да — проверки F81 нет, счётчик = 0</span></span>
 <span class="ln" id="aED01">  <span class="ad">ED01</span>  <span class="by">BD D2 15</span>   <span class="in">JSR   <a href="#RD_INPUTS">RD_INPUTS</a>      </span><span class="cm">; дискретные входы</span></span>
 <span class="ln" id="aED04">  <span class="ad">ED04</span>  <span class="by">85 10</span>      <span class="in">BITA  #$10           </span><span class="cm">; бит 4 — F81</span></span>
@@ -6481,14 +6492,14 @@
 
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="cm hd">; Подпрограмма ставит флаги давления в $8028 и защищает от перенаддува:</span>
-<span class="cm hd">;  бит 0 — давление выше 128 (≈ 1,0 бар абс. [Пр]), снимается ниже 125;</span>
+<span class="cm hd">;  бит 0 — давление выше 128 (≈ 1,0 бар абс.), снимается ниже 125;</span>
 <span class="cm hd">;  бит 4 — давление выше кривой C2E0 по оборотам (гистерезис 3);</span>
 <span class="cm hd">;  бит 6 — перенаддув: давление выше предела C220 дольше 10 вызовов</span>
 <span class="cm hd">;          подряд (1 с), или выше предела + прибавка по G42 дольше 5 вызовов</span>
 <span class="cm hd">;          (0,5 с) (C793 = 10, C794 = 5). В тепле прибавка 0, и тогда</span>
 <span class="cm hd">;          хватает 0,5 с. Тогда блок ставит код 2224 и выключает бензонасос (EF45).</span>
 <span class="cm hd">; Ось оборотов C210 (16 точек): 40 53 67 80 93 107 120 133 147 160 173 187 200 213 220 240.</span>
-<span class="cm hd">; Предел C220: 160 173 179 198 205 205 … 205 (≈ 1,25–1,6 бар абс. [Пр]).</span>
+<span class="cm hd">; Предел C220: 160 173 179 198 205 205 … 205 (≈ 1,25–1,6 бар абс.).</span>
 <span class="cm hd">; Кривая C2E0: 127 131 140 156 164 168 169 168 166 166 154 141 134 128 128 128.</span>
 <span class="cm hd">;------------------------------------------------------------------------------</span>
 <span class="lb" id="loc_ED20">loc_ED20:</span><span class="cm"></span>
@@ -6653,7 +6664,7 @@
 <span class="ln" id="aEE13">  <span class="ad">EE13</span>  <span class="by">C5 40</span>      <span class="in">BITB  #$40           </span><span class="cm">; $8075.6 [?]</span></span>
 <span class="ln" id="aEE15">  <span class="ad">EE15</span>  <span class="by">26 08</span>      <span class="in">BNE   <a href="#loc_EE1F">loc_EE1F</a>       </span><span class="cm">; стоит — без задержки</span></span>
 <span class="ln" id="aEE17">  <span class="ad">EE17</span>  <span class="by">F6 80 04</span>   <span class="in">LDAB  $8004          </span><span class="cm">; атмосферное давление при включении</span></span>
-<span class="ln" id="aEE1A">  <span class="ad">EE1A</span>  <span class="by">F1 C2 B1</span>   <span class="in">CMPB  <a href="#aC2B0">$C2B1</a>          </span><span class="cm">; выше 122 (≈ 0,95 бар) [Пр]?</span></span>
+<span class="ln" id="aEE1A">  <span class="ad">EE1A</span>  <span class="by">F1 C2 B1</span>   <span class="in">CMPB  <a href="#aC2B0">$C2B1</a>          </span><span class="cm">; выше 122 (≈ 0,95 бар)?</span></span>
 <span class="ln" id="aEE1D">  <span class="ad">EE1D</span>  <span class="by">22 01</span>      <span class="in">BHI   <a href="#loc_EE20">loc_EE20</a>       </span><span class="cm">; да — задержка по таблице</span></span>
 
 <span class="lb" id="loc_EE1F">loc_EE1F:</span><span class="cm"></span>
@@ -6783,7 +6794,7 @@
 <span class="ln" id="aEEDA">  <span class="ad">EEDA</span>  <span class="by">B7 80 61</span>   <span class="in">STAA  $8061          </span><span class="cm">; сохранить счётчик</span></span>
 
 <span class="lb" id="loc_EEDD">loc_EEDD:</span><span class="cm"></span>
-<span class="ln" id="aEEDD">  <span class="ad">EEDD</span>  <span class="by">B6 C7 99</span>   <span class="in">LDAA  <a href="#aC790">$C799</a>          </span><span class="cm">; порог давления C799 = 154 (≈ 1,2 бар абс. [Пр])</span></span>
+<span class="ln" id="aEEDD">  <span class="ad">EEDD</span>  <span class="by">B6 C7 99</span>   <span class="in">LDAA  <a href="#aC790">$C799</a>          </span><span class="cm">; порог давления C799 = 154 (≈ 1,2 бар абс.)</span></span>
 <span class="ln" id="aEEE0">  <span class="ad">EEE0</span>  <span class="by">B1 80 19</span>   <span class="in">CMPA  $8019          </span><span class="cm">; давление выше порога?</span></span>
 <span class="ln" id="aEEE3">  <span class="ad">EEE3</span>  <span class="by">24 02</span>      <span class="in">BCC   <a href="#loc_EEE7">loc_EEE7</a>       </span><span class="cm">; нет — бит 2 не ставить</span></span>
 <span class="ln" id="aEEE5">  <span class="ad">EEE5</span>  <span class="by">CA 04</span>      <span class="in">ORAB  #$04           </span><span class="cm">; бит 2: давление выше 154</span></span>

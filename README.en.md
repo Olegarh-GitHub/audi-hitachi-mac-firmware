@@ -51,7 +51,7 @@ Unverified conversions are marked `[assumed]` in the listings, unknowns `[?]`.
 | Engine speed, MAC-12D | 1 unit ≈ 25.5 rpm | Same window, count × 254/256 in code |
 | Intake pressure | 128 units = 1.00 bar abs. | Code and boost gauge |
 | N7 PWM, MAC-14 | 70.1 Hz | Code and 70–71 Hz measurement |
-| Ignition angle | 1° crank per unit, larger is later | Code, not checked with a timing light |
+| Ignition angle | BTDC = 62 − map value | 1° crank per unit from the code, counted from the G4 mark at 62° BTDC per the SSP |
 | Temperatures | °C | Estimated sensor scale; open-circuit defaults match the SSP |
 
 G28 frequency = rpm × 135 / 60.

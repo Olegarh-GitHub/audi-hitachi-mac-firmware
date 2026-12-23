@@ -51,7 +51,7 @@ Ungeprüfte Umrechnungen sind in den Listings mit `[Vermutung]` gekennzeichnet, 
 | Drehzahl, MAC-12D | 1 Einheit ≈ 25,5 U/min | Gleiches Fenster, Zählwert × 254/256 im Code |
 | Saugrohrdruck | 128 Einheiten = 1,00 bar abs. | Code und Ladedruckanzeige |
 | PWM N7, MAC-14 | 70,1 Hz | Code und Messung 70–71 Hz |
-| Zündwinkel | 1° KW pro Einheit, größer ist später | Code, nicht mit Stroboskop geprüft |
+| Zündwinkel | vor OT = 62 − Kennfeldwert | 1° KW pro Einheit laut Code, gezählt ab der G4-Marke 62° vor OT laut SSP |
 | Temperaturen | °C | Geschätzte Sensorkennlinie; Ersatzwerte bei Unterbrechung stimmen mit dem SSP überein |
 
 G28-Frequenz = U/min × 135 / 60.
